@@ -1,0 +1,95 @@
+{
+ "run": "2026-12-07 20:31:41",
+ "xgb": {
+  "max_depth": 8,
+  "learning_rate": 0.05,
+  "min_child_weight": 20,
+  "scale_pos_weight": 1
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "k_test": 26362,
+ "n": [
+  938697,
+  312349,
+  313001
+ ],
+ "variants": {
+  "M0 기존": [],
+  "M1 +평년·해안": [
+   "COAST_KM",
+   "N_FT",
+   "N_FRZ",
+   "N_HOT",
+   "N_HEAVY",
+   "N_PRCP",
+   "N_SNOW",
+   "N_TMIN"
+  ],
+  "M2 +직전12개월": [
+   "COAST_KM",
+   "N_FT",
+   "N_FRZ",
+   "N_HOT",
+   "N_HEAVY",
+   "N_PRCP",
+   "N_SNOW",
+   "N_TMIN",
+   "P_FT",
+   "P_FRZ",
+   "P_HOT",
+   "P_HEAVY",
+   "P_PRCP",
+   "P_SNOW"
+  ],
+  "M3 +점검사이 노출": [
+   "COAST_KM",
+   "N_FT",
+   "N_FRZ",
+   "N_HOT",
+   "N_HEAVY",
+   "N_PRCP",
+   "N_SNOW",
+   "N_TMIN",
+   "P_FT",
+   "P_FRZ",
+   "P_HOT",
+   "P_HEAVY",
+   "P_PRCP",
+   "P_SNOW",
+   "E_FT",
+   "E_FRZ",
+   "E_HOT",
+   "E_HEAVY",
+   "E_PRCP",
+   "E_SNOW",
+   "E_MONTHS"
+  ],
+  "M4 평년+편차": [
+   "COAST_KM",
+   "N_FT",
+   "N_FRZ",
+   "N_HOT",
+   "N_HEAVY",
+   "N_PRCP",
+   "N_SNOW",
+   "N_TMIN",
+   "PA_FT",
+   "PA_FRZ",
+   "PA_SNOW",
+   "PA_PRCP",
+   "PA_HEAVY",
+   "PA_HOT",
+   "EA_FT",
+   "EA_FRZ",
+   "EA_SNOW",
+   "EA_PRCP",
+   "EA_HEAVY",
+   "EA_HOT",
+   "E_MONTHS"
+  ]
+ }
+}

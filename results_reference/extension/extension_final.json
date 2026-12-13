@@ -1,0 +1,645 @@
+{
+ "per_year": {
+  "2021": {
+   "pool_24m_low5": 249377,
+   "pool_poor": 3433,
+   "y_poor": {
+    "n": 99345.0,
+    "n7": 64245.0,
+    "miss_all": 203.0,
+    "miss7": 48.0,
+    "miss_model": 25.0,
+    "n_same_miss": 76727.0
+   },
+   "y_elig": {
+    "n": 99345.0,
+    "n7": 64245.0,
+    "miss_all": 2619.0,
+    "miss7": 517.0,
+    "miss_model": 326.0,
+    "n_same_miss": 73433.0
+   },
+   "cross_p_y_poor_on_y_elig": 491,
+   "cross_p_y_elig_on_y_poor": 29,
+   "conformal_in_m1": {
+    "0.01": {
+     "n_calib": 190,
+     "extended": 2754,
+     "missed": 0,
+     "m1_poor": 203,
+     "miss_share": 0.0
+    },
+    "0.02": {
+     "n_calib": 190,
+     "extended": 16215,
+     "missed": 4,
+     "m1_poor": 203,
+     "miss_share": 0.019704433497536946
+    },
+    "0.05": {
+     "n_calib": 190,
+     "extended": 31339,
+     "missed": 7,
+     "m1_poor": 203,
+     "miss_share": 0.034482758620689655
+    },
+    "0.1": {
+     "n_calib": 190,
+     "extended": 53619,
+     "missed": 17,
+     "m1_poor": 203,
+     "miss_share": 0.08374384236453201
+    },
+    "0.15": {
+     "n_calib": 190,
+     "extended": 69013,
+     "missed": 32,
+     "m1_poor": 203,
+     "miss_share": 0.15763546798029557
+    },
+    "0.2": {
+     "n_calib": 190,
+     "extended": 74433,
+     "missed": 38,
+     "m1_poor": 203,
+     "miss_share": 0.18719211822660098
+    }
+   },
+   "conformal": {
+    "0.01": {
+     "extended": 72486,
+     "missed": 36,
+     "miss_rate": 0.010486454995630643
+    },
+    "0.02": {
+     "extended": 86852,
+     "missed": 83,
+     "miss_rate": 0.02417710457325954
+    },
+    "0.05": {
+     "extended": 98775,
+     "missed": 193,
+     "miss_rate": 0.056219050393242063
+    }
+   }
+  },
+  "2022": {
+   "pool_24m_low5": 257798,
+   "pool_poor": 3426,
+   "y_poor": {
+    "n": 104522.0,
+    "n7": 69928.0,
+    "miss_all": 182.0,
+    "miss7": 49.0,
+    "miss_model": 24.0,
+    "n_same_miss": 85066.0
+   },
+   "y_elig": {
+    "n": 104522.0,
+    "n7": 69928.0,
+    "miss_all": 2530.0,
+    "miss7": 564.0,
+    "miss_model": 312.0,
+    "n_same_miss": 80816.0
+   },
+   "cross_p_y_poor_on_y_elig": 498,
+   "cross_p_y_elig_on_y_poor": 30,
+   "conformal_in_m1": {
+    "0.01": {
+     "n_calib": 203,
+     "extended": 13705,
+     "missed": 0,
+     "m1_poor": 182,
+     "miss_share": 0.0
+    },
+    "0.02": {
+     "n_calib": 203,
+     "extended": 16496,
+     "missed": 0,
+     "m1_poor": 182,
+     "miss_share": 0.0
+    },
+    "0.05": {
+     "n_calib": 203,
+     "extended": 44742,
+     "missed": 7,
+     "m1_poor": 182,
+     "miss_share": 0.038461538461538464
+    },
+    "0.1": {
+     "n_calib": 203,
+     "extended": 62423,
+     "missed": 17,
+     "m1_poor": 182,
+     "miss_share": 0.09340659340659341
+    },
+    "0.15": {
+     "n_calib": 203,
+     "extended": 68516,
+     "missed": 23,
+     "m1_poor": 182,
+     "miss_share": 0.12637362637362637
+    },
+    "0.2": {
+     "n_calib": 203,
+     "extended": 77892,
+     "missed": 34,
+     "m1_poor": 182,
+     "miss_share": 0.18681318681318682
+    }
+   },
+   "conformal": {
+    "0.01": {
+     "extended": 72812,
+     "missed": 28,
+     "miss_rate": 0.008172796263864565
+    },
+    "0.02": {
+     "extended": 86999,
+     "missed": 54,
+     "miss_rate": 0.01576182136602452
+    },
+    "0.05": {
+     "extended": 103103,
+     "missed": 154,
+     "miss_rate": 0.04495037945125511
+    }
+   }
+  },
+  "2023": {
+   "pool_24m_low5": 257798,
+   "pool_poor": 3354,
+   "y_poor": {
+    "n": 102570.0,
+    "n7": 68474.0,
+    "miss_all": 151.0,
+    "miss7": 40.0,
+    "miss_model": 28.0,
+    "n_same_miss": 82279.0
+   },
+   "y_elig": {
+    "n": 102570.0,
+    "n7": 68474.0,
+    "miss_all": 2170.0,
+    "miss7": 361.0,
+    "miss_model": 240.0,
+    "n_same_miss": 73892.0
+   },
+   "cross_p_y_poor_on_y_elig": 442,
+   "cross_p_y_elig_on_y_poor": 33,
+   "conformal_in_m1": {
+    "0.01": {
+     "n_calib": 182,
+     "extended": 17629,
+     "missed": 5,
+     "m1_poor": 151,
+     "miss_share": 0.033112582781456956
+    },
+    "0.02": {
+     "n_calib": 182,
+     "extended": 31567,
+     "missed": 10,
+     "m1_poor": 151,
+     "miss_share": 0.06622516556291391
+    },
+    "0.05": {
+     "n_calib": 182,
+     "extended": 46181,
+     "missed": 13,
+     "m1_poor": 151,
+     "miss_share": 0.08609271523178808
+    },
+    "0.1": {
+     "n_calib": 182,
+     "extended": 62823,
+     "missed": 20,
+     "m1_poor": 151,
+     "miss_share": 0.13245033112582782
+    },
+    "0.15": {
+     "n_calib": 182,
+     "extended": 70284,
+     "missed": 30,
+     "m1_poor": 151,
+     "miss_share": 0.1986754966887417
+    },
+    "0.2": {
+     "n_calib": 182,
+     "extended": 76039,
+     "missed": 36,
+     "m1_poor": 151,
+     "miss_share": 0.23841059602649006
+    }
+   },
+   "conformal": {
+    "0.01": {
+     "extended": 74752,
+     "missed": 35,
+     "miss_rate": 0.010435301132975552
+    },
+    "0.02": {
+     "extended": 90329,
+     "missed": 53,
+     "miss_rate": 0.015802027429934407
+    },
+    "0.05": {
+     "extended": 102048,
+     "missed": 140,
+     "miss_rate": 0.04174120453190221
+    }
+   }
+  },
+  "2024": {
+   "pool_24m_low5": 255023,
+   "pool_poor": 3547,
+   "y_poor": {
+    "n": 98874.0,
+    "n7": 64903.0,
+    "miss_all": 196.0,
+    "miss7": 32.0,
+    "miss_model": 27.0,
+    "n_same_miss": 67235.0
+   },
+   "y_elig": {
+    "n": 98874.0,
+    "n7": 64903.0,
+    "miss_all": 2617.0,
+    "miss7": 395.0,
+    "miss_model": 351.0,
+    "n_same_miss": 66193.0
+   },
+   "cross_p_y_poor_on_y_elig": 574,
+   "cross_p_y_elig_on_y_poor": 27,
+   "conformal_in_m1": {
+    "0.01": {
+     "n_calib": 151,
+     "extended": 4202,
+     "missed": 1,
+     "m1_poor": 196,
+     "miss_share": 0.00510204081632653
+    },
+    "0.02": {
+     "n_calib": 151,
+     "extended": 10309,
+     "missed": 1,
+     "m1_poor": 196,
+     "miss_share": 0.00510204081632653
+    },
+    "0.05": {
+     "n_calib": 151,
+     "extended": 23950,
+     "missed": 1,
+     "m1_poor": 196,
+     "miss_share": 0.00510204081632653
+    },
+    "0.1": {
+     "n_calib": 151,
+     "extended": 47855,
+     "missed": 12,
+     "m1_poor": 196,
+     "miss_share": 0.061224489795918366
+    },
+    "0.15": {
+     "n_calib": 151,
+     "extended": 61930,
+     "missed": 23,
+     "m1_poor": 196,
+     "miss_share": 0.11734693877551021
+    },
+    "0.2": {
+     "n_calib": 151,
+     "extended": 71267,
+     "missed": 38,
+     "m1_poor": 196,
+     "miss_share": 0.19387755102040816
+    }
+   },
+   "conformal": {
+    "0.01": {
+     "extended": 73644,
+     "missed": 40,
+     "miss_rate": 0.01127713560755568
+    },
+    "0.02": {
+     "extended": 89404,
+     "missed": 87,
+     "miss_rate": 0.024527769946433606
+    },
+    "0.05": {
+     "extended": 98874,
+     "missed": 196,
+     "miss_rate": 0.05525796447702284
+    }
+   }
+  }
+ },
+ "pooled": {
+  "y_poor": {
+   "n": 405311.0,
+   "n7": 267550.0,
+   "miss_all": 732.0,
+   "miss7": 169.0,
+   "miss_model": 104.0,
+   "n_same_miss": 311307.0,
+   "diff_miss": 65.0,
+   "diff_miss_ci": [
+    13.0,
+    139.02499999999986
+   ],
+   "extra_extended": 43757.0,
+   "extra_extended_ci": [
+    11427.4,
+    74176.675
+   ],
+   "ratio_miss": 0.6153846153846154,
+   "ratio_miss_ci": [
+    0.4291197975253094,
+    0.892880847029077
+   ],
+   "p_diff_le0": 0.0025
+  },
+  "y_elig": {
+   "n": 405311.0,
+   "n7": 267550.0,
+   "miss_all": 9936.0,
+   "miss7": 1837.0,
+   "miss_model": 1229.0,
+   "n_same_miss": 294334.0,
+   "diff_miss": 608.0,
+   "diff_miss_ci": [
+    73.975,
+    1557.0
+   ],
+   "extra_extended": 26784.0,
+   "extra_extended_ci": [
+    4187.875,
+    48979.67499999998
+   ],
+   "ratio_miss": 0.6690255851932498,
+   "ratio_miss_ci": [
+    0.48090359601697774,
+    0.9369555258050051
+   ],
+   "p_diff_le0": 0.0
+  }
+ },
+ "sens": {
+  "no_california": {
+   "y_poor": {
+    "n": 395743.0,
+    "n7": 259433.0,
+    "miss_all": 681.0,
+    "miss7": 129.0,
+    "miss_model": 98.0,
+    "n_same_miss": 288589.0,
+    "diff_miss": 31.0,
+    "diff_miss_ci": [
+     6.0,
+     59.024999999999864
+    ],
+    "extra_extended": 29156.0,
+    "extra_extended_ci": [
+     6423.775000000001,
+     50874.374999999985
+    ],
+    "ratio_miss": 0.7596899224806202,
+    "ratio_miss_ci": [
+     0.5713901689708141,
+     0.9473798627002287
+    ],
+    "p_diff_le0": 0.0085
+   },
+   "y_elig": {
+    "n": 395743.0,
+    "n7": 259433.0,
+    "miss_all": 9186.0,
+    "miss7": 1239.0,
+    "miss_model": 1080.0,
+    "n_same_miss": 268298.0,
+    "diff_miss": 159.0,
+    "diff_miss_ci": [
+     50.975,
+     260.0
+    ],
+    "extra_extended": 8865.0,
+    "extra_extended_ci": [
+     3164.65,
+     14550.175
+    ],
+    "ratio_miss": 0.8716707021791767,
+    "ratio_miss_ci": [
+     0.8077244421113308,
+     0.9547949265054527
+    ],
+    "p_diff_le0": 0.0015
+   }
+  },
+  "no_culverts": {
+   "y_poor": {
+    "n": 306562.0,
+    "n7": 202278.0,
+    "miss_all": 608.0,
+    "miss7": 145.0,
+    "miss_model": 89.0,
+    "n_same_miss": 234693.0,
+    "diff_miss": 56.0,
+    "diff_miss_ci": [
+     10.0,
+     128.0
+    ],
+    "extra_extended": 32415.0,
+    "extra_extended_ci": [
+     10672.175,
+     54914.299999999974
+    ],
+    "ratio_miss": 0.6137931034482759,
+    "ratio_miss_ci": [
+     0.4104948181263971,
+     0.9000225225225225
+    ],
+    "p_diff_le0": 0.003
+   },
+   "y_elig": {
+    "n": 306562.0,
+    "n7": 202278.0,
+    "miss_all": 8274.0,
+    "miss7": 1563.0,
+    "miss_model": 974.0,
+    "n_same_miss": 223171.0,
+    "diff_miss": 589.0,
+    "diff_miss_ci": [
+     53.975,
+     1486.0
+    ],
+    "extra_extended": 20893.0,
+    "extra_extended_ci": [
+     3482.875,
+     38618.17499999999
+    ],
+    "ratio_miss": 0.6231605886116443,
+    "ratio_miss_ci": [
+     0.45398552159222894,
+     0.9377787648054146
+    ],
+    "p_diff_le0": 0.0
+   }
+  },
+  "strict_m1": {
+   "y_poor": {
+    "n": 151556.0,
+    "n7": 105332.0,
+    "miss_all": 314.0,
+    "miss7": 77.0,
+    "miss_model": 57.0,
+    "n_same_miss": 120758.0,
+    "diff_miss": 20.0,
+    "diff_miss_ci": [
+     -3.0,
+     51.0
+    ],
+    "extra_extended": 15426.0,
+    "extra_extended_ci": [
+     -641.7249999999999,
+     24365.499999999993
+    ],
+    "ratio_miss": 0.7402597402597403,
+    "ratio_miss_ci": [
+     0.4851332040420537,
+     1.0540915915915914
+    ],
+    "p_diff_le0": 0.0625
+   },
+   "y_elig": {
+    "n": 151556.0,
+    "n7": 105332.0,
+    "miss_all": 3554.0,
+    "miss7": 618.0,
+    "miss_model": 465.0,
+    "n_same_miss": 111967.0,
+    "diff_miss": 153.0,
+    "diff_miss_ci": [
+     8.0,
+     388.02499999999986
+    ],
+    "extra_extended": 6635.0,
+    "extra_extended_ci": [
+     604.85,
+     13053.074999999999
+    ],
+    "ratio_miss": 0.7524271844660194,
+    "ratio_miss_ci": [
+     0.5540072475283095,
+     0.9799946763914676
+    ],
+    "p_diff_le0": 0.0145
+   }
+  }
+ },
+ "conformal_m1": {},
+ "frontier": null,
+ "california_share": {
+  "y_poor": {
+   "floor7_california": 40,
+   "model_california": 0,
+   "floor7_extended_california": 8117,
+   "model_extended_california": 503
+  },
+  "y_elig": {
+   "floor7_california": 598,
+   "model_california": 5,
+   "floor7_extended_california": 8117,
+   "model_extended_california": 939
+  }
+ },
+ "within_state": {
+  "y_poor": {
+   "extended": 267550,
+   "floor7": 169,
+   "model": 134,
+   "diff": 35,
+   "diff_ci": [
+    10.0,
+    64.0
+   ],
+   "p_diff_le0": 0.0015,
+   "states_better": 17,
+   "states_worse": 5,
+   "by_year": [
+    [
+     48,
+     40
+    ],
+    [
+     49,
+     35
+    ],
+    [
+     40,
+     27
+    ],
+    [
+     32,
+     32
+    ]
+   ],
+   "no_california": [
+    129,
+    103
+   ],
+   "model_on_y_elig": 1999
+  },
+  "y_elig": {
+   "extended": 267550,
+   "floor7": 1837,
+   "model": 1680,
+   "diff": 157,
+   "diff_ci": [
+    47.0,
+    294.0
+   ],
+   "p_diff_le0": 0.0,
+   "states_better": 25,
+   "states_worse": 13,
+   "by_year": [
+    [
+     517,
+     475
+    ],
+    [
+     564,
+     520
+    ],
+    [
+     361,
+     339
+    ],
+    [
+     395,
+     346
+    ]
+   ],
+   "no_california": [
+    1239,
+    1133
+   ],
+   "model_on_y_poor": 151
+  }
+ },
+ "other_event": {
+  "floor7": {
+   "extended": 267550,
+   "y_poor": 169,
+   "y_elig": 1837
+  },
+  "same_poor_cut": {
+   "extended": 311307,
+   "y_poor": 169,
+   "y_elig": 3395
+  },
+  "conformal_0.1": {
+   "extended": 226720,
+   "y_poor": 66,
+   "y_elig": 1129
+  }
+ }
+}

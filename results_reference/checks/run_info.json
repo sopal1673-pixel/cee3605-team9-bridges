@@ -1,0 +1,30 @@
+{
+ "run": "2026-12-12 13:17:47",
+ "B": 1000,
+ "k_test": 26362,
+ "n_test": 313001,
+ "states": 53,
+ "train_pairs": [
+  2020,
+  2021,
+  2022
+ ],
+ "xgb": {
+  "max_depth": 8,
+  "learning_rate": 0.05,
+  "min_child_weight": 20,
+  "scale_pos_weight": 1
+ },
+ "mlp": {
+  "hidden": [
+   256,
+   128,
+   64
+  ],
+  "dropout": 0.2,
+  "lr": 0.0003,
+  "epochs_run": 20,
+  "best_epoch": 17
+ },
+ "logistic_C": 0.01
+}
