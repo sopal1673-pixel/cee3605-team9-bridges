@@ -67,4 +67,4 @@ out["reversal_fixed"] = dict(drops_reinspected=int(len(dr)), reversed=int(rev.su
                              topk_reversed=float(dr[rev].top.mean()), topk_kept=float(dr[~rev].top.mean()))
 print("D", out["reversal_fixed"], flush=True)
 json.dump(out, open(os.path.join(P.OUT, "exp_checks.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("끝")
+print("done")

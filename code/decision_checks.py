@@ -14,14 +14,14 @@ print(t[["DATE_OF_INSPECT_090", "DATE_OF_INSPECT_090_n", "low", "low_n"]].head(3
 def ym(s):
     s = pd.to_numeric(s, errors="coerce"); return (s % 100 + 2000) * 12 + s // 100      # MMYY
 gap = (ym(t.DATE_OF_INSPECT_090_n) - ym(t.DATE_OF_INSPECT_090)).values
-R["간격_개월"] = {"11-13": float(((gap >= 11) & (gap <= 13)).mean()), "23-25": float(((gap >= 23) & (gap <= 25)).mean()),
-              "47-49": float(((gap >= 47) & (gap <= 49)).mean()), "중앙값": float(np.nanmedian(gap))}
-R["간격별_하락률"] = {str(g): float(y[(gap >= g - 1) & (gap <= g + 1)].mean()) for g in (12, 24, 48)}
-R["등급별_하락률"] = {int(a): float(b) for a, b in t.groupby("low").y.mean().items()}
+R["gap_months"] = {"11-13": float(((gap >= 11) & (gap <= 13)).mean()), "23-25": float(((gap >= 23) & (gap <= 25)).mean()),
+              "47-49": float(((gap >= 47) & (gap <= 49)).mean()), "median": float(np.nanmedian(gap))}
+R["by_gap_drop_rate"] = {str(g): float(y[(gap >= g - 1) & (gap <= g + 1)].mean()) for g in (12, 24, 48)}
+R["by_rating_drop_rate"] = {int(a): float(b) for a, b in t.groupby("low").y.mean().items()}
 
 lo, ln = t.low.values, t.low_n.values
 cross = (y == 1) & (((lo >= 7) & (ln <= 6)) | ((lo >= 5) & (ln <= 4)) | ((lo >= 4) & (ln <= 3)))
-R["경계넘는_하락_전체"] = int(cross.sum()); R["하락_전체"] = int(y.sum())
+R["crossing_drop_all"] = int(cross.sum()); R["drop_all"] = int(y.sum())
 
 def top(s, kk=k, reps=20, mask=None):
     out = []
@@ -31,20 +31,20 @@ def top(s, kk=k, reps=20, mask=None):
         out.append(o[:kk])
     return out
 def cnt(tops, v): return float(np.mean([v[o].sum() for o in tops]))
-for name, s in {"모델": t.score.values, "등급 높은 순": lo.astype(float), "무작위": rng.random(n)}.items():
-    tp = top(s, reps=1 if name == "모델" else 20)
-    R[f"k12_{name}"] = {"하락": cnt(tp, y), "경계넘는_하락": cnt(tp, cross.astype(float)),
-                         "하락뒤_7이상": cnt(tp, ((y == 1) & (ln >= 7)).astype(float))}
+for name, s in {"model": t.score.values, "higher rating first": lo.astype(float), "random": rng.random(n)}.items():
+    tp = top(s, reps=1 if name == "model" else 20)
+    R[f"k12_{name}"] = {"drop": cnt(tp, y), "crossing_drop": cnt(tp, cross.astype(float)),
+                         "after_drop_7plus": cnt(tp, ((y == 1) & (ln >= 7)).astype(float))}
 m24 = (gap >= 23) & (gap <= 25); k24 = int(k * m24.mean())
-R["24개월만"] = {"n": int(m24.sum()), "k": k24, "모델": cnt(top(t.score.values, k24, 1, m24), y), "등급 높은 순": cnt(top(lo.astype(float), k24, 20, m24), y)}
+R["24-month only"] = {"n": int(m24.sum()), "k": k24, "model": cnt(top(t.score.values, k24, 1, m24), y), "higher rating first": cnt(top(lo.astype(float), k24, 20, m24), y)}
 # allocate the same share (k/n) to every state
-res = {"모델": 0.0, "등급 높은 순": 0.0}
+res = {"model": 0.0, "higher rating first": 0.0}
 for st, g in t.groupby("STATE_CODE_001"):
     kk = int(round(len(g) * k / n)); yy = g.y.values
-    res["모델"] += yy[np.argsort(-g.score.values)[:kk]].sum()
-    res["등급 높은 순"] += np.mean([yy[np.lexsort((rng.random(len(g)), -g.low.values))[:kk]].sum() for _ in range(20)])
-R["주별_할당"] = res
-k1 = int(n * .01); R["상위1%_정밀도"] = float(y[np.argsort(-t.score.values)[:k1]].mean())
-det = t.DETOUR_KILOS_019.values; R["우회_199"] = float((det == 199).mean()); R["우회_199초과"] = float((det > 199).mean())
+    res["model"] += yy[np.argsort(-g.score.values)[:kk]].sum()
+    res["higher rating first"] += np.mean([yy[np.lexsort((rng.random(len(g)), -g.low.values))[:kk]].sum() for _ in range(20)])
+R["by_state_allocation"] = res
+k1 = int(n * .01); R["top1%_precision"] = float(y[np.argsort(-t.score.values)[:k1]].mean())
+det = t.DETOUR_KILOS_019.values; R["detour_199"] = float((det == 199).mean()); R["detour_199_over"] = float((det > 199).mean())
 json.dump(R, open(os.path.join(OUT, "checks.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(json.dumps(R, ensure_ascii=False, indent=1))

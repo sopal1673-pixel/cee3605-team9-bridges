@@ -18,8 +18,8 @@
   313001
  ],
  "variants": {
-  "M0 기존": [],
-  "M1 +평년·해안": [
+  "M0 baseline": [],
+  "M1 +normals·coast": [
    "COAST_KM",
    "N_FT",
    "N_FRZ",
@@ -29,7 +29,7 @@
    "N_SNOW",
    "N_TMIN"
   ],
-  "M2 +직전12개월": [
+  "M2 +prev12months": [
    "COAST_KM",
    "N_FT",
    "N_FRZ",
@@ -45,7 +45,7 @@
    "P_PRCP",
    "P_SNOW"
   ],
-  "M3 +점검사이 노출": [
+  "M3 +between-inspection exposure": [
    "COAST_KM",
    "N_FT",
    "N_FRZ",
@@ -68,7 +68,7 @@
    "E_SNOW",
    "E_MONTHS"
   ],
-  "M4 평년+편차": [
+  "M4 normals+anomalies": [
    "COAST_KM",
    "N_FT",
    "N_FRZ",

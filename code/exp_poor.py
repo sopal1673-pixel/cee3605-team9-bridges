@@ -25,4 +25,4 @@ for spw in (1.0, round((tr.y_poor == 0).sum() / max(tr.y_poor.sum(), 1), 1)):
 imp = pd.Series(m.get_booster().get_score(importance_type="gain")).sort_values(ascending=False).head(10)
 out["importance_top10"] = imp.round(2).to_dict()
 json.dump(out, open(os.path.join(P.OUT, "exp_poor.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("끝", out)
+print("done", out)

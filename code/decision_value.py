@@ -50,7 +50,7 @@ def score():
     for sd in SEEDS:
         m = P.fit_xgb(Xtr, tr.y.values, Xva, va.y.values, {**XGB_P, "random_state": sd})
         ss.append(m.predict_proba(Xte)[:, 1]); sv.append(m.predict_proba(Xva)[:, 1])
-        P.log(f"seed{sd}: 나무 {m.best_iteration + 1} · 시험 PR-AUC {P.metrics(te.y.values, ss[-1], 1000)['PR_AUC']:.4f}")
+        P.log(f"seed{sd}: trees {m.best_iteration + 1} · test PR-AUC {P.metrics(te.y.values, ss[-1], 1000)['PR_AUC']:.4f}")
     te["score"] = np.mean(ss, axis=0)
     va["score"] = np.mean(sv, axis=0)
     te = te.merge(read_extra(2024), on="key", how="left")
@@ -59,7 +59,7 @@ def score():
             "DATE_OF_INSPECT_090", "DATE_OF_INSPECT_090_n"] + EXTRA
     te[keep].to_pickle(SCORED)
     va[["key", "y", "score"]].to_pickle(os.path.join(OUT, "val_scored.pkl"))
-    P.log(f"저장 {SCORED} · 시험 {len(te):,} · 하락 {te.y.mean():.4f}")
+    P.log(f"saved {SCORED} · test {len(te):,} · drop {te.y.mean():.4f}")
 
 
 def analyze():
@@ -82,17 +82,17 @@ def analyze():
 
     p = t.score.values
     orders = {                                   # larger value = earlier
-        "모델(XGBoost)": p,
-        "등급 낮은 순(worst-first)": -t.low.values,
-        "등급 높은 순(B2)": t.low.values,
-        "오래된 순": t.AGE.fillna(-1).values,
-        "현행 점검주기 짧은 순": -t.INSPECT_FREQ_MONTHS_091.fillna(999).values,
-        "바닥판 면적 큰 순": area,
-        "교통량 큰 순": adt,
-        "모델 x 바닥판 면적": p * area,
-        "모델 x 교통량": p * adt,
-        "모델 x 우회 주행": p * vkm,
-        "우회 주행 큰 순": vkm,
+        "model(XGBoost)": p,
+        "lower rating first(worst-first)": -t.low.values,
+        "higher rating first(B2)": t.low.values,
+        "oldest first": t.AGE.fillna(-1).values,
+        "shortest current inspection interval first": -t.INSPECT_FREQ_MONTHS_091.fillna(999).values,
+        "largest deck area first": area,
+        "highest traffic first": adt,
+        "model x deck area": p * area,
+        "model x traffic": p * adt,
+        "model x detour": p * vkm,
+        "longest detour first": vkm,
     }
     ks = {"1%": int(n * .01), "2%": int(n * .02), "5%": int(n * .05), "k12": k12, "10%": int(n * .10), "20%": int(n * .20)}
     tot = {"drops": y.sum(), "area": (y * area).sum(), "adt": (y * adt).sum(), "vkm": (y * vkm).sum(),
@@ -105,12 +105,12 @@ def analyze():
     rows, eq = [], []
     REPS = 20
     cum_model = None
-    for name, s in list(orders.items()) + [("무작위", None)]:
+    for name, s in list(orders.items()) + [("random", None)]:
         acc = {kn: {m: [] for m in tot} for kn in ks}; need = {kn: [] for kn in ks}
         for _ in range(REPS if (s is None or pd.Series(s).nunique() < n / 10) else 1):
             o = rng.permutation(n) if s is None else order_idx(s)
             cy = np.cumsum(y[o])
-            if name == "모델(XGBoost)":
+            if name == "model(XGBoost)":
                 cum_model = cy
             for kn, k in ks.items():
                 top = o[:k]
@@ -122,19 +122,19 @@ def analyze():
                     j = np.searchsorted(cy, target)
                     need[kn].append(j + 1 if j < n else np.nan)
         for kn, k in ks.items():
-            r = {"순서": name, "예산": kn, "k": k}
+            r = {"order": name, "budget": kn, "k": k}
             for m in tot:
-                v = float(np.mean(acc[kn][m])); r[f"{m}_잡음"] = v; r[f"{m}_비율"] = v / float(tot[m]) if tot[m] else np.nan
-            r["정밀도"] = r["drops_잡음"] / k
-            r["같은_건수에_필요한_점검수"] = float(np.nanmean(need[kn])) if need[kn] else np.nan
+                v = float(np.mean(acc[kn][m])); r[f"{m}_caught"] = v; r[f"{m}_share"] = v / float(tot[m]) if tot[m] else np.nan
+            r["precision"] = r["drops_caught"] / k
+            r["same_count_needed_inspections"] = float(np.nanmean(need[kn])) if need[kn] else np.nan
             rows.append(r)
     res = pd.DataFrame(rows)
-    res["모델_대비_추가_점검수"] = res["같은_건수에_필요한_점검수"] - res["k"]
+    res["model_vs_extra_inspections"] = res["same_count_needed_inspections"] - res["k"]
     res.to_csv(os.path.join(OUT, "capture_by_order.csv"), index=False, encoding="utf-8-sig")
 
     # calibration: observed drop rate by decile of predicted probability
     q = pd.qcut(p, 10, labels=False, duplicates="drop")
-    cal = pd.DataFrame({"분위": q, "p": p, "y": y}).groupby("분위").agg(n=("y", "size"), 예측평균=("p", "mean"), 실제하락률=("y", "mean")).reset_index()
+    cal = pd.DataFrame({"decile": q, "p": p, "y": y}).groupby("decile").agg(n=("y", "size"), pred_mean=("p", "mean"), actual_drop_rate=("y", "mean")).reset_index()
     cal.to_csv(os.path.join(OUT, "calibration_decile.csv"), index=False, encoding="utf-8-sig")
     info["brier"] = float(brier_score_loss(y, p)); info["brier_base"] = float(brier_score_loss(y, np.full(n, y.mean())))
 
@@ -145,17 +145,17 @@ def analyze():
         act = p >= thr
         nb_m = (y[act].sum() - w * (1 - y[act]).sum()) / n
         nb_all = (y.sum() - w * (n - y.sum())) / n
-        dc.append({"임계확률": thr, "비용비(놓침/헛점검)": (1 - thr) / thr, "조치_교량수": int(act.sum()),
-                   "조치_비율": float(act.mean()), "잡은_하락": int(y[act].sum()), "정밀도": float(y[act].mean()) if act.any() else np.nan,
-                   "순편익_모델": nb_m, "순편익_전부조치": nb_all, "순편익_아무것도안함": 0.0,
-                   "모델-최선대안": nb_m - max(nb_all, 0.0)})
+        dc.append({"threshold_prob": thr, "cost_ratio(miss/false_inspection)": (1 - thr) / thr, "act_n_bridges": int(act.sum()),
+                   "act_share": float(act.mean()), "caught_drop": int(y[act].sum()), "precision": float(y[act].mean()) if act.any() else np.nan,
+                   "net_benefit_model": nb_m, "net_benefit_act_all": nb_all, "net_benefit_do_nothing": 0.0,
+                   "model-best_alternative": nb_m - max(nb_all, 0.0)})
     pd.DataFrame(dc).to_csv(os.path.join(OUT, "decision_curve.csv"), index=False, encoding="utf-8-sig")
 
     with open(os.path.join(OUT, "info.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)
     P.log(json.dumps(info, ensure_ascii=False, indent=1))
-    show = res[res.예산.isin(["5%", "k12", "20%"])][["순서", "예산", "k", "drops_잡음", "drops_비율", "area_비율", "adt_비율", "vkm_비율", "poor_비율", "nhs_drops_비율", "정밀도", "같은_건수에_필요한_점검수"]]
+    show = res[res.budget.isin(["5%", "k12", "20%"])][["order", "budget", "k", "drops_caught", "drops_share", "area_share", "adt_share", "vkm_share", "poor_share", "nhs_drops_share", "precision", "same_count_needed_inspections"]]
     P.log("\n" + show.round(4).to_string(index=False))
     P.log("\n" + cal.round(4).to_string(index=False))
     P.log("\n" + pd.DataFrame(dc).round(5).to_string(index=False))

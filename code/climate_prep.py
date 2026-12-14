@@ -31,7 +31,7 @@ def county_year(y):
     df["fips"] = df.STATE_CODE_001.str.zfill(2) + df.COUNTY_CODE_003.str.zfill(3)
     df = df[["key", "fips"]].drop_duplicates("key")
     df.to_pickle(cp)
-    log(f"  {y}: 카운티 코드 {len(df):,}")
+    log(f"  {y}: county codes {len(df):,}")
     return df
 
 
@@ -59,7 +59,7 @@ def coast_km(latlon):
     km = 2 * 6371.0 * np.arcsin(np.clip(d / 2, 0, 1))
     out = pd.Series(np.nan, index=latlon.index, dtype="float32")
     out[ok] = km
-    log(f"  해안선 점 {len(pts):,} · 교량 {ok.sum():,} · 거리 중앙값 {np.median(km):.0f}km")
+    log(f"  coastline points {len(pts):,} · bridges {ok.sum():,} · median distance {np.median(km):.0f}km")
     return out
 
 

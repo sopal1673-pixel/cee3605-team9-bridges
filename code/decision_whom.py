@@ -27,11 +27,11 @@ FIPS = {"01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", 
         "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND", "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI",
         "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT", "50": "VT", "51": "VA", "53": "WA", "54": "WV", "55": "WI",
         "56": "WY", "66": "GU", "72": "PR", "78": "VI"}
-KIND = {"1": "콘크리트", "2": "콘크리트", "3": "강", "4": "강", "5": "PSC", "6": "PSC", "7": "목재"}          # 43A material (simple/continuous merged)
-TYPE = {"01": "슬래브", "02": "거더·보", "03": "거더·보", "04": "거더·보", "22": "거더·보", "05": "박스", "06": "박스",
-        "21": "박스", "07": "라멘", "09": "트러스", "10": "트러스", "11": "아치", "12": "아치", "19": "암거"}       # 43B design type
-OWNER = {"01": "주 도로청", "02": "카운티", "03": "타운", "04": "시"}
-COMP = {"DECK_COND_058": "바닥판", "SUPERSTRUCTURE_COND_059": "상부", "SUBSTRUCTURE_COND_060": "하부", "CULVERT_COND_062": "암거"}
+KIND = {"1": "concrete", "2": "concrete", "3": "steel", "4": "steel", "5": "PSC", "6": "PSC", "7": "timber"}          # 43A material (simple/continuous merged)
+TYPE = {"01": "slab", "02": "girder·beam", "03": "girder·beam", "04": "girder·beam", "22": "girder·beam", "05": "box", "06": "box",
+        "21": "box", "07": "rigid frame", "09": "truss", "10": "truss", "11": "arch", "12": "arch", "19": "culvert"}       # 43B design type
+OWNER = {"01": "state highway agency", "02": "county", "03": "town", "04": "city"}
+COMP = {"DECK_COND_058": "deck", "SUPERSTRUCTURE_COND_059": "superstructure", "SUBSTRUCTURE_COND_060": "substructure", "CULVERT_COND_062": "culvert"}
 
 
 def mmyy_to_month(s):
@@ -41,40 +41,40 @@ def mmyy_to_month(s):
 
 
 def cut(x, edges, labels):
-    return pd.cut(x, edges, labels=labels, right=False).astype(object).where(x.notna(), "결측")
+    return pd.cut(x, edges, labels=labels, right=False).astype(object).where(x.notna(), "missing")
 
 
 def attrs(m):
     """Attributes of test-pair bridges (from the year-T record · only the inspection interval uses the next inspection date)"""
     comp = m[P.COND].apply(pd.to_numeric, errors="coerce")
     a = pd.DataFrame({"key": m.key.values})
-    a["등급"] = m.low.astype(int).astype(str).values
-    a["부재수"] = comp.eq(m.low, axis=0).sum(axis=1).clip(lower=1).astype(str).values
+    a["rating"] = m.low.astype(int).astype(str).values
+    a["n_components"] = comp.eq(m.low, axis=0).sum(axis=1).clip(lower=1).astype(str).values
     eq = comp.eq(m.low, axis=0)
-    a["최저부재"] = np.where(eq.sum(axis=1) > 1, "복수", eq.idxmax(axis=1).map(COMP)).astype(object)
+    a["lowest_component"] = np.where(eq.sum(axis=1) > 1, "multiple", eq.idxmax(axis=1).map(COMP)).astype(object)
     srt = np.sort(comp.values, axis=1)                                   # NaN goes last
     second = np.where(np.isnan(srt[:, 1]), np.nan, srt[:, 1])
     gap = second - m.low.values
-    a["차상위차"] = pd.Series(gap).map(lambda g: "부재 1개" if np.isnan(g) else ("0" if g == 0 else ("1" if g == 1 else "2+"))).values
-    a["연령"] = cut(m.AGE.reset_index(drop=True).clip(0, 150), [0, 20, 40, 60, 80, 151], ["0-19", "20-39", "40-59", "60-79", "80+"]).values
-    a["재료"] = m.STRUCTURE_KIND_043A.map(KIND).fillna("기타").values
-    a["형식"] = m.STRUCTURE_TYPE_043B.map(TYPE).fillna("기타").values
-    a["주"] = m.STATE_CODE_001.map(FIPS).fillna(m.STATE_CODE_001).values
-    a["소유"] = m.OWNER_022.map(OWNER).fillna("기타").values
-    a["교통량"] = cut(m.ADT_029.reset_index(drop=True), [0, 100, 1000, 10000, 50000, 1e9], ["<100", "100-999", "1천-1만", "1만-5만", "5만+"]).values
+    a["gap_to_next"] = pd.Series(gap).map(lambda g: "component 1" if np.isnan(g) else ("0" if g == 0 else ("1" if g == 1 else "2+"))).values
+    a["age"] = cut(m.AGE.reset_index(drop=True).clip(0, 150), [0, 20, 40, 60, 80, 151], ["0-19", "20-39", "40-59", "60-79", "80+"]).values
+    a["material"] = m.STRUCTURE_KIND_043A.map(KIND).fillna("other").values
+    a["type"] = m.STRUCTURE_TYPE_043B.map(TYPE).fillna("other").values
+    a["state"] = m.STATE_CODE_001.map(FIPS).fillna(m.STATE_CODE_001).values
+    a["owner"] = m.OWNER_022.map(OWNER).fillna("other").values
+    a["traffic"] = cut(m.ADT_029.reset_index(drop=True), [0, 100, 1000, 10000, 50000, 1e9], ["<100", "100-999", "1k-10k", "10k-50k", "50k+"]).values
     f = m.INSPECT_FREQ_MONTHS_091.reset_index(drop=True)
-    a["점검주기"] = np.select([f <= 12, f <= 24, f.notna()], ["12개월 이하", "13-24개월", "25개월 이상"], "결측")
+    a["designated_interval"] = np.select([f <= 12, f <= 24, f.notna()], ["12 months or less", "13-24months", "25+ months"], "missing")
     iv = (mmyy_to_month(m.DATE_OF_INSPECT_090_n) - mmyy_to_month(m.DATE_OF_INSPECT_090)).reset_index(drop=True)
-    a["점검간격"] = np.select([iv <= 13, iv <= 30, iv.notna()], ["13개월 이하", "14-30개월", "31개월 이상"], "결측")
+    a["actual_interval"] = np.select([iv <= 13, iv <= 30, iv.notna()], ["13 months or less", "14-30months", "31+ months"], "missing")
     pc = m.PREV_CHANGE.reset_index(drop=True)
-    a["직전변화"] = np.select([pc < 0, pc == 0, pc > 0], ["직전 하락", "그대로", "직전 상승"], "직전 기록 없음")
-    a["AGE"] = m.AGE.values; a["ADT"] = m.ADT_029.values; a["간격_월"] = iv.values; a["길이_m"] = m.STRUCTURE_LEN_MT_049.values
+    a["previous_change"] = np.select([pc < 0, pc == 0, pc > 0], ["previous drop", "unchanged", "previous rise"], "no previous record")
+    a["AGE"] = m.AGE.values; a["ADT"] = m.ADT_029.values; a["gap_mo"] = iv.values; a["length_m"] = m.STRUCTURE_LEN_MT_049.values
     a["low_num"] = m.low.values
     return a
 
 
-ATTR = ["등급", "부재수", "최저부재", "차상위차", "연령", "재료", "형식", "주", "소유", "교통량", "점검주기", "점검간격", "직전변화"]
-NUM = ["AGE", "ADT", "간격_월", "길이_m", "low_num"]
+ATTR = ["rating", "n_components", "lowest_component", "gap_to_next", "age", "material", "type", "state", "owner", "traffic", "designated_interval", "actual_interval", "previous_change"]
+NUM = ["AGE", "ADT", "gap_mo", "length_m", "low_num"]
 
 
 # ---------------------------------------------------------------- 1) rule C (same formula as lines 38–46 of decision_rolling.py + cell names)
@@ -87,7 +87,7 @@ def cell_rule(va, te, tg, keys, min_n=200):
         nm = te[keys[:j]].astype(str).agg("/".join, axis=1).values
         fill = out.isna() & pd.notna(v)
         cell = cell.where(~fill, pd.Series(nm, index=te.index)); out = out.where(out.notna(), pd.Series(v, index=te.index))
-    return out.fillna(0).values, cell.fillna("없음").values
+    return out.fillna(0).values, cell.fillna("none").values
 
 
 def select_w(s, k):
@@ -106,7 +106,7 @@ def wmedian(x, w):
 
 # ---------------------------------------------------------------- 2) rebuild the pairs (cache is read only)
 years = {yv: pd.read_pickle(os.path.join(P.CACHE, f"{yv}.pkl")) for yv in range(2019, 2026)}
-P.log("읽은 연도", sorted(years))
+P.log("years read", sorted(years))
 
 
 def pair(yv):
@@ -124,81 +124,81 @@ KEYS = ["low", "n_at_low", "age_bin"]
 for T in TESTS:
     va, te = pair(T - 1), pair(T)
     sc = pd.read_pickle(os.path.join(SRC, f"scores_{T}.pkl"))
-    assert len(sc) == len(te) and set(sc.key) == set(te.key), f"{T}: 점수 파일과 다시 만든 시험 쌍이 다르다"
+    assert len(sc) == len(te) and set(sc.key) == set(te.key), f"{T}: score file and rebuilt test pair differ"
     te = te.merge(sc[["key", "p_y", "p_y_cross", "rule3_y_cross"]], on="key", how="left")
     A = attrs(te)
     n = len(te); K = {"k12": int((te.INSPECT_FREQ_MONTHS_091 <= 12).sum()), "k5": int(n * .05)}
     for tg in ("y", "y_cross"):
         rule, cell = cell_rule(va, te, tg, KEYS)
         if tg == "y_cross":                                               # cross-check: same as the saved rule C score?
-            checks[f"{T}_rule3_y_cross_최대차"] = float(np.nanmax(np.abs(rule - te.rule3_y_cross.values)))
+            checks[f"{T}_rule3_y_cross_max_diff"] = float(np.nanmax(np.abs(rule - te.rule3_y_cross.values)))
         yt = te[tg].values.astype(float); pm = te[f"p_{tg}"].values
         for bn, k in K.items():
             wm, wr = select_w(pm, k), select_w(rule, k)
-            g = {"둘다": yt * wm * wr, "모델만": yt * wm * (1 - wr), "규칙만": yt * (1 - wm) * wr, "둘다놓침": yt * (1 - wm) * (1 - wr)}
-            c = {"시험쌍": T, "표적": tg, "예산": bn, "n": n, "발생": int(yt.sum()), "k": k,
-                 "모델_잡음": float((yt * wm).sum()), "규칙C_잡음": float((yt * wr).sum()), **{k_: float(v.sum()) for k_, v in g.items()},
-                 "선택_겹침": float((wm * wr).sum()), "모델만_선택": float((wm * (1 - wr)).sum()), "규칙만_선택": float((wr * (1 - wm)).sum())}
-            c["모델만_선택_적중률"] = c["모델만"] / c["모델만_선택"]; c["규칙만_선택_적중률"] = c["규칙만"] / c["규칙만_선택"]
-            c["겹침_적중률"] = c["둘다"] / c["선택_겹침"]; c["순이득"] = c["모델만"] - c["규칙만"]; c["모델/규칙C"] = c["모델_잡음"] / c["규칙C_잡음"]
+            g = {"both": yt * wm * wr, "model_only": yt * wm * (1 - wr), "rule_only": yt * (1 - wm) * wr, "both_missed": yt * (1 - wm) * (1 - wr)}
+            c = {"test_pair": T, "target": tg, "budget": bn, "n": n, "events": int(yt.sum()), "k": k,
+                 "model_caught": float((yt * wm).sum()), "ruleC_caught": float((yt * wr).sum()), **{k_: float(v.sum()) for k_, v in g.items()},
+                 "selected_overlap": float((wm * wr).sum()), "model_only_selected": float((wm * (1 - wr)).sum()), "rule_only_selected": float((wr * (1 - wm)).sum())}
+            c["model_only_selected_hit_rate"] = c["model_only"] / c["model_only_selected"]; c["rule_only_selected_hit_rate"] = c["rule_only"] / c["rule_only_selected"]
+            c["overlap_hit_rate"] = c["both"] / c["selected_overlap"]; c["net_gain"] = c["model_only"] - c["rule_only"]; c["model/ruleC"] = c["model_caught"] / c["ruleC_caught"]
             counts.append(c)
             # 3-1) by attribute: events · count per group · number selected · precision · recall
             D = A.assign(y=yt, wm=wm, wr=wr, **g)
             for at in ATTR:
-                s = D.groupby(at).agg(교량=("y", "size"), 발생=("y", "sum"), 모델_선택=("wm", "sum"), 규칙_선택=("wr", "sum"),
-                                      둘다=("둘다", "sum"), 모델만=("모델만", "sum"), 규칙만=("규칙만", "sum"), 둘다놓침=("둘다놓침", "sum")).reset_index()
-                s = s.rename(columns={at: "범주"}); s.insert(0, "속성", at)
-                s["모델_잡음"] = s.둘다 + s.모델만; s["규칙_잡음"] = s.둘다 + s.규칙만; s["순이득"] = s.모델만 - s.규칙만
-                s["순이득_비중"] = s.순이득 / c["순이득"]
-                s["모델_재현율"] = s.모델_잡음 / s.발생; s["규칙_재현율"] = s.규칙_잡음 / s.발생
-                s["발생률"] = s.발생 / s.교량
-                s["모델_적중률"] = s.모델_잡음 / s.모델_선택.replace(0, np.nan); s["규칙_적중률"] = s.규칙_잡음 / s.규칙_선택.replace(0, np.nan)
-                s["모델만_무리_비율"] = s.모델만 / c["모델만"]; s["규칙만_무리_비율"] = s.규칙만 / c["규칙만"]; s["전체사건_비율"] = s.발생 / c["발생"]
-                s.insert(0, "예산", bn); s.insert(0, "표적", tg); s.insert(0, "시험쌍", T); prof.append(s)
+                s = D.groupby(at).agg(bridges=("y", "size"), events=("y", "sum"), model_selected=("wm", "sum"), rule_selected=("wr", "sum"),
+                                      both=("both", "sum"), model_only=("model_only", "sum"), rule_only=("rule_only", "sum"), both_missed=("both_missed", "sum")).reset_index()
+                s = s.rename(columns={at: "category"}); s.insert(0, "attribute", at)
+                s["model_caught"] = s.both + s.model_only; s["rule_caught"] = s.both + s.rule_only; s["net_gain"] = s.model_only - s.rule_only
+                s["net_gain_fraction"] = s.net_gain / c["net_gain"]
+                s["model_recall"] = s.model_caught / s.events; s["rule_recall"] = s.rule_caught / s.events
+                s["event_rate"] = s.events / s.bridges
+                s["model_hit_rate"] = s.model_caught / s.model_selected.replace(0, np.nan); s["rule_hit_rate"] = s.rule_caught / s.rule_selected.replace(0, np.nan)
+                s["model_only_group_share"] = s.model_only / c["model_only"]; s["rule_only_group_share"] = s.rule_only / c["rule_only"]; s["all_events_share"] = s.events / c["events"]
+                s.insert(0, "budget", bn); s.insert(0, "target", tg); s.insert(0, "test_pair", T); prof.append(s)
             # 3-1b) rating × type cross-table (which rating/type the bridges picked by the model outside the rule belong to)
-            x = D.groupby(["등급", "형식"]).agg(교량=("y", "size"), 발생=("y", "sum"), 모델_선택=("wm", "sum"), 규칙_선택=("wr", "sum"),
-                                               모델만=("모델만", "sum"), 규칙만=("규칙만", "sum"), 둘다=("둘다", "sum")).reset_index()
-            x = x[(x.모델_선택 > 0) | (x.규칙_선택 > 0)]
-            x.insert(0, "예산", bn); x.insert(0, "표적", tg); x.insert(0, "시험쌍", T); cross.append(x)
+            x = D.groupby(["rating", "type"]).agg(bridges=("y", "size"), events=("y", "sum"), model_selected=("wm", "sum"), rule_selected=("wr", "sum"),
+                                               model_only=("model_only", "sum"), rule_only=("rule_only", "sum"), both=("both", "sum")).reset_index()
+            x = x[(x.model_selected > 0) | (x.rule_selected > 0)]
+            x.insert(0, "budget", bn); x.insert(0, "target", tg); x.insert(0, "test_pair", T); cross.append(x)
             # 3-2) weighted median of numeric attributes
-            for gn, w in list(g.items()) + [("전체사건", yt)]:
-                nums.append({"시험쌍": T, "표적": tg, "예산": bn, "무리": gn, "건수": float(w.sum()), **{f"중앙값_{v}": wmedian(D[v], w) for v in NUM}})
+            for gn, w in list(g.items()) + [("all_events", yt)]:
+                nums.append({"test_pair": T, "target": tg, "budget": bn, "group": gn, "count": float(w.sum()), **{f"median_{v}": wmedian(D[v], w) for v in NUM}})
             # 3-3) breakdown by rule C cell: cells fully selected by the rule · cutoff cells · cells not selected
-            grp = np.select([wr >= 1 - 1e-12, wr > 0], ["규칙이 다 고른 칸", "경계 칸(일부만)"], "규칙이 안 고른 칸")
-            E = pd.DataFrame({"칸무리": grp, "y": yt, "wm": wm, "wr": wr, "my": yt * wm, "ry": yt * wr, "cell": cell})
-            e = E.groupby("칸무리").agg(칸수=("cell", "nunique"), 교량=("y", "size"), 발생=("y", "sum"), 규칙_선택=("wr", "sum"), 규칙_잡음=("ry", "sum"),
-                                     모델_선택=("wm", "sum"), 모델_잡음=("my", "sum")).reset_index()
-            e["규칙_적중률"] = e.규칙_잡음 / e.규칙_선택.replace(0, np.nan); e["모델_적중률"] = e.모델_잡음 / e.모델_선택.replace(0, np.nan)
-            e["모델-규칙_잡음"] = e.모델_잡음 - e.규칙_잡음
-            e.insert(0, "예산", bn); e.insert(0, "표적", tg); e.insert(0, "시험쌍", T); cells.append(e)
-            P.log(f"{T} {tg} {bn}: k {k:,} · 모델 {c['모델_잡음']:.0f} · 규칙C {c['규칙C_잡음']:.1f} · 모델만 {c['모델만']:.0f} · 규칙만 {c['규칙만']:.1f} · 둘다 {c['둘다']:.0f}")
+            grp = np.select([wr >= 1 - 1e-12, wr > 0], ["cells fully chosen by rule", "boundary cells(partly)"], "cells not chosen by rule")
+            E = pd.DataFrame({"cell_group": grp, "y": yt, "wm": wm, "wr": wr, "my": yt * wm, "ry": yt * wr, "cell": cell})
+            e = E.groupby("cell_group").agg(n_cells=("cell", "nunique"), bridges=("y", "size"), events=("y", "sum"), rule_selected=("wr", "sum"), rule_caught=("ry", "sum"),
+                                     model_selected=("wm", "sum"), model_caught=("my", "sum")).reset_index()
+            e["rule_hit_rate"] = e.rule_caught / e.rule_selected.replace(0, np.nan); e["model_hit_rate"] = e.model_caught / e.model_selected.replace(0, np.nan)
+            e["model-rule_caught"] = e.model_caught - e.rule_caught
+            e.insert(0, "budget", bn); e.insert(0, "target", tg); e.insert(0, "test_pair", T); cells.append(e)
+            P.log(f"{T} {tg} {bn}: k {k:,} · model {c['model_caught']:.0f} · ruleC {c['ruleC_caught']:.1f} · model_only {c['model_only']:.0f} · rule_only {c['rule_only']:.1f} · both {c['both']:.0f}")
     del va, te, A
 
 C = pd.DataFrame(counts); PR = pd.concat(prof, ignore_index=True); NU = pd.DataFrame(nums); CE = pd.concat(cells, ignore_index=True)
 
 # ---------------------------------------------------------------- 4) cross-check against decision_rolling.py results (k12)
 rs = pd.read_csv(os.path.join(SRC, "rolling_summary.csv"))
-chk = C[C.예산 == "k12"].merge(rs[["시험쌍", "표적", "k", "모델_잡음", "등급+부재수+연령_잡음"]], on=["시험쌍", "표적"], suffixes=("", "_rolling"))
+chk = C[C.budget == "k12"].merge(rs[["test_pair", "target", "k", "model_caught", "rating+n_components+age_caught"]], on=["test_pair", "target"], suffixes=("", "_rolling"))
 for _, r in chk.iterrows():
-    checks[f"{r.시험쌍}_{r.표적}_k같음"] = bool(r.k == r.k_rolling)
-    checks[f"{r.시험쌍}_{r.표적}_모델잡음_차"] = float(r.모델_잡음 - r.모델_잡음_rolling)
-    checks[f"{r.시험쌍}_{r.표적}_규칙C잡음_차(rolling은 무작위 10회 평균)"] = float(r.규칙C_잡음 - r["등급+부재수+연령_잡음"])
+    checks[f"{r.test_pair}_{r.target}_k_equal"] = bool(r.k == r.k_rolling)
+    checks[f"{r.test_pair}_{r.target}_model_caught_diff"] = float(r.model_caught - r.model_caught_rolling)
+    checks[f"{r.test_pair}_{r.target}_ruleCcaught_diff(rolling: random 10-draw mean)"] = float(r.ruleC_caught - r["rating+n_components+age_caught"])
 
 # ---------------------------------------------------------------- 5) consistency over four years: in how many years the sign of net gain / recall difference agrees per category
-PR["재현율_차"] = PR.모델_재현율 - PR.규칙_재현율
-piv = PR.pivot_table(index=["표적", "예산", "속성", "범주"], columns="시험쌍", values=["순이득", "순이득_비중", "재현율_차", "발생"], aggfunc="first")
+PR["recall_diff"] = PR.model_recall - PR.rule_recall
+piv = PR.pivot_table(index=["target", "budget", "attribute", "category"], columns="test_pair", values=["net_gain", "net_gain_fraction", "recall_diff", "events"], aggfunc="first")
 piv.columns = [f"{a}_{b}" for a, b in piv.columns]; piv = piv.reset_index()
-ni = [f"순이득_{t}" for t in TESTS]; rd = [f"재현율_차_{t}" for t in TESTS]; sh = [f"순이득_비중_{t}" for t in TESTS]
-piv["순이득_양수_해"] = (piv[ni] > 0).sum(axis=1); piv["순이득_음수_해"] = (piv[ni] < 0).sum(axis=1)
-piv["재현율차_양수_해"] = (piv[rd] > 0).sum(axis=1)
-piv["순이득_평균"] = piv[ni].mean(axis=1); piv["순이득_비중_평균"] = piv[sh].mean(axis=1); piv["재현율_차_평균"] = piv[rd].mean(axis=1)
-piv["순이득_비중_최소"] = piv[sh].min(axis=1); piv["순이득_비중_최대"] = piv[sh].max(axis=1)
+ni = [f"net_gain_{t}" for t in TESTS]; rd = [f"recall_diff_{t}" for t in TESTS]; sh = [f"net_gain_fraction_{t}" for t in TESTS]
+piv["net_gain_positive_years"] = (piv[ni] > 0).sum(axis=1); piv["net_gain_negative_years"] = (piv[ni] < 0).sum(axis=1)
+piv["recall_diff_positive_years"] = (piv[rd] > 0).sum(axis=1)
+piv["net_gain_mean"] = piv[ni].mean(axis=1); piv["net_gain_fraction_mean"] = piv[sh].mean(axis=1); piv["recall_diff_mean"] = piv[rd].mean(axis=1)
+piv["net_gain_fraction_min"] = piv[sh].min(axis=1); piv["net_gain_fraction_max"] = piv[sh].max(axis=1)
 
 # ---------------------------------------------------------------- 6) precision within category: is model precision higher in categories where both sides select 100 or more?
-PC = PR[(PR.속성 != "주") & (PR.모델_선택 >= 100) & (PR.규칙_선택 >= 100)].copy()
-PC["모델이_더_정확"] = PC.모델_적중률 > PC.규칙_적중률
-pcs = PC.groupby(["표적", "예산", "시험쌍"]).agg(비교_범주=("모델이_더_정확", "size"), 모델이_더_정확=("모델이_더_정확", "sum")).reset_index()
-PC[["시험쌍", "표적", "예산", "속성", "범주", "모델_선택", "규칙_선택", "모델_적중률", "규칙_적중률", "모델이_더_정확"]].to_csv(
+PC = PR[(PR.attribute != "state") & (PR.model_selected >= 100) & (PR.rule_selected >= 100)].copy()
+PC["model_more_precise"] = PC.model_hit_rate > PC.rule_hit_rate
+pcs = PC.groupby(["target", "budget", "test_pair"]).agg(compared_category=("model_more_precise", "size"), model_more_precise=("model_more_precise", "sum")).reset_index()
+PC[["test_pair", "target", "budget", "attribute", "category", "model_selected", "rule_selected", "model_hit_rate", "rule_hit_rate", "model_more_precise"]].to_csv(
     os.path.join(OUT, "whom_precision_compare.csv"), index=False, encoding="utf-8-sig")
 pcs.to_csv(os.path.join(OUT, "whom_precision_compare_summary.csv"), index=False, encoding="utf-8-sig")
 pd.concat(cross, ignore_index=True).to_csv(os.path.join(OUT, "whom_grade_type.csv"), index=False, encoding="utf-8-sig")
@@ -213,4 +213,4 @@ with open(os.path.join(OUT, "whom_checks.json"), "w", encoding="utf-8") as f:
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40)
 P.log("\n" + C.round(3).to_string(index=False))
 P.log(json.dumps(checks, ensure_ascii=False, indent=1))
-P.log("끝")
+P.log("done")

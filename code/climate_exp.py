@@ -20,9 +20,9 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 OUT = os.path.join(P.RESULTS, "climate")
 os.makedirs(OUT, exist_ok=True)
 BASE_NUMF = list(P.NUMF)
-VARIANTS = {"M0 기존": [], "M1 +평년·해안": N_F, "M2 +직전12개월": N_F + P_F,
-            "M3 +점검사이 노출": N_F + P_F + E_F + ["E_MONTHS"],
-            "M4 평년+편차": N_F + [f"PA_{v}" for v in ["FT", "FRZ", "SNOW", "PRCP", "HEAVY", "HOT"]]
+VARIANTS = {"M0 baseline": [], "M1 +normals·coast": N_F, "M2 +prev12months": N_F + P_F,
+            "M3 +between-inspection exposure": N_F + P_F + E_F + ["E_MONTHS"],
+            "M4 normals+anomalies": N_F + [f"PA_{v}" for v in ["FT", "FRZ", "SNOW", "PRCP", "HEAVY", "HOT"]]
                             + [f"EA_{v}" for v in ["FT", "FRZ", "SNOW", "PRCP", "HEAVY", "HOT"]] + ["E_MONTHS"]}
 XGB_P = dict(max_depth=8, learning_rate=0.05, min_child_weight=20, scale_pos_weight=1)
 SEEDS = [0, 1, 2]
@@ -41,7 +41,7 @@ def build():
         cty = pd.read_pickle(os.path.join(P.CACHE, f"county_{y}.pkl")).set_index("key").fips
         m = cl.attach(m, cty.reindex(m.key.values))
         out.append(m)
-        P.log(f"쌍 {y}: {len(m):,} · 기후 있음 {m.P_FT.notna().mean():.1%} · 노출 있음 {m.E_FT.notna().mean():.1%}")
+        P.log(f"pair {y}: {len(m):,} · climate present {m.P_FT.notna().mean():.1%} · exposure present {m.E_FT.notna().mean():.1%}")
     d = pd.concat(out, ignore_index=True)
     d.to_pickle(cp)
     return d
@@ -56,7 +56,7 @@ def main():
     va = d[d.pair == 2023].reset_index(drop=True)
     te = d[d.pair == 2024].reset_index(drop=True)
     k_te = int((te.INSPECT_FREQ_MONTHS_091 <= 12).sum())
-    P.log(f"학습 {len(tr):,} · 검증 {len(va):,} · 시험 {len(te):,} · k {k_te:,}")
+    P.log(f"train {len(tr):,} · val {len(va):,} · test {len(te):,} · k {k_te:,}")
     rows, scores, models = [], {}, {}
     for name, extra in VARIANTS.items():
         P.NUMF = BASE_NUMF + extra
@@ -73,7 +73,7 @@ def main():
                          "val_PR_AUC": average_precision_score(va.y.values, m.predict_proba(Xva)[:, 1]),
                          "test_PR_AUC": r["PR_AUC"], "test_ROC_AUC": r["ROC_AUC"],
                          "test_recall@k": r["recall@k"], "sec": round(time.time() - t0)})
-            P.log(f"{name} seed{sd}: 시험 PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f} · recall@k {r['recall@k']:.4f}")
+            P.log(f"{name} seed{sd}: test PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f} · recall@k {r['recall@k']:.4f}")
             if sd == 0:
                 models[name] = (m, enc)
         scores[name] = np.mean(ss, axis=0)
@@ -94,22 +94,22 @@ def main():
         for nm in names[1:]:
             boot[nm].append(average_precision_score(y[i], scores[nm][i]) - b0)
     bt = pd.DataFrame([{"vs M0": nm,
-                        "PR_AUC 차이(점추정)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
+                        "PR_AUC diff(point estimate)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
                         "2.5%": np.percentile(v, 2.5), "97.5%": np.percentile(v, 97.5),
-                        "차이>0 비율": float(np.mean(np.array(v) > 0))} for nm, v in boot.items()])
+                        "diff>0 share": float(np.mean(np.array(v) > 0))} for nm, v in boot.items()])
     bt.to_csv(os.path.join(OUT, "xgb_bootstrap_vs_M0.csv"), index=False, encoding="utf-8-sig")
     P.log("\n" + bt.round(4).to_string(index=False))
 
     # also on the contiguous U.S. only (bridges that have climate values)
     ok = te.P_FT.notna().values
-    rows2 = [{"variant": nm, "본토 시험 PR_AUC": average_precision_score(y[ok], scores[nm][ok]),
-              "본토 시험 ROC_AUC": roc_auc_score(y[ok], scores[nm][ok]), "n": int(ok.sum())} for nm in names]
+    rows2 = [{"variant": nm, "contiguous-US test PR_AUC": average_precision_score(y[ok], scores[nm][ok]),
+              "contiguous-US test ROC_AUC": roc_auc_score(y[ok], scores[nm][ok]), "n": int(ok.sum())} for nm in names]
     pd.DataFrame(rows2).to_csv(os.path.join(OUT, "xgb_conus_only.csv"), index=False, encoding="utf-8-sig")
 
     # SHAP (tree contributions) — M2 (predictable) and M3 (causal interpretation), 50,000 test rows each
     import xgboost as xgb
     samp = te.sample(50000, random_state=0)
-    for nm in ["M2 +직전12개월", "M3 +점검사이 노출", "M4 평년+편차"]:
+    for nm in ["M2 +prev12months", "M3 +between-inspection exposure", "M4 normals+anomalies"]:
         m, enc = models[nm]
         P.NUMF = BASE_NUMF + VARIANTS[nm]
         X = enc.xgb(samp)
@@ -125,19 +125,19 @@ def main():
             q = pd.qcut(v[ok2].rank(method="first"), 5, labels=False)
             by = sh.loc[ok2, c].groupby(q.values).mean()
             vq = v[ok2].groupby(q.values).median()
-            res.append({"변수": c, "평균|SHAP|": imp[c], "순위": int(imp.index.get_loc(c)) + 1,
-                        "Spearman(값,SHAP)": float(pd.Series(v[ok2].values).corr(pd.Series(sh.loc[ok2, c].values), method="spearman")),
-                        **{f"Q{j+1} 값": float(vq.iloc[j]) for j in range(5)},
+            res.append({"feature": c, "mean|SHAP|": imp[c], "rank": int(imp.index.get_loc(c)) + 1,
+                        "Spearman(value,SHAP)": float(pd.Series(v[ok2].values).corr(pd.Series(sh.loc[ok2, c].values), method="spearman")),
+                        **{f"Q{j+1} value": float(vq.iloc[j]) for j in range(5)},
                         **{f"Q{j+1} SHAP": float(by.iloc[j]) for j in range(5)}})
         tag = nm.split()[0]
         pd.DataFrame(res).to_csv(os.path.join(OUT, f"shap_direction_{tag}.csv"), index=False, encoding="utf-8-sig")
         imp.head(40).to_csv(os.path.join(OUT, f"shap_importance_{tag}.csv"), header=["mean_abs_shap"], encoding="utf-8-sig")
-        P.log(f"SHAP {nm} 상위 15\n" + imp.head(15).round(4).to_string())
-        P.log(pd.DataFrame(res)[["변수", "평균|SHAP|", "순위", "Spearman(값,SHAP)"]].round(4).to_string(index=False))
+        P.log(f"SHAP {nm} top 15\n" + imp.head(15).round(4).to_string())
+        P.log(pd.DataFrame(res)[["feature", "mean|SHAP|", "rank", "Spearman(value,SHAP)"]].round(4).to_string(index=False))
     json.dump({"run": time.strftime("%Y-%m-%d %H:%M:%S"), "xgb": XGB_P, "seeds": SEEDS, "k_test": k_te,
                "n": [len(tr), len(va), len(te)], "variants": {k: v for k, v in VARIANTS.items()}},
               open(os.path.join(OUT, "run_info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    P.log("끝")
+    P.log("done")
 
 
 if __name__ == "__main__":

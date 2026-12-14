@@ -17,7 +17,7 @@ from sklearn.metrics import average_precision_score
 
 NUM0 = [c for c in P.NUMF if c not in ("LAT", "LON")]
 P.CAT = [c for c in P.CAT if c != "STATE_CODE_001"]
-VARIANTS = {"L0 위치 없음": [], "L1 +평년·해안": N_F, "L3 +평년·직전·노출": N_F + P_F + E_F + ["E_MONTHS"]}
+VARIANTS = {"L0 no location": [], "L1 +normals·coast": N_F, "L3 +normals·prev·exposure": N_F + P_F + E_F + ["E_MONTHS"]}
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
             r = P.metrics(te.y.values, s, k_te)
             rows.append({"variant": name, "seed": sd, "trees": m.best_iteration + 1,
                          "test_PR_AUC": r["PR_AUC"], "test_ROC_AUC": r["ROC_AUC"], "test_recall@k": r["recall@k"]})
-            P.log(f"{name} seed{sd}: 시험 PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f}")
+            P.log(f"{name} seed{sd}: test PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f}")
         scores[name] = np.mean(ss, axis=0)
     runs = pd.DataFrame(rows)
     runs.to_csv(os.path.join(OUT, "xgb_noloc_runs.csv"), index=False, encoding="utf-8-sig")
@@ -49,7 +49,7 @@ def main():
         for nm in names[1:]:
             boot[nm].append(average_precision_score(y[i], scores[nm][i]) - b0)
     bt = pd.DataFrame([{"vs L0": nm,
-                        "PR_AUC 차이(점추정)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
+                        "PR_AUC diff(point estimate)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
                         "2.5%": np.percentile(v, 2.5), "97.5%": np.percentile(v, 97.5)} for nm, v in boot.items()])
     bt.to_csv(os.path.join(OUT, "xgb_noloc_bootstrap.csv"), index=False, encoding="utf-8-sig")
     P.log("\n" + runs.groupby("variant", sort=False)[["test_PR_AUC", "test_ROC_AUC", "test_recall@k"]].mean().round(4).to_string())

@@ -31,7 +31,7 @@ ss, trees = [], []
 for sd in SEEDS:
     m = P.fit_xgb(Xtr, tr.y_poor.values, Xva, va.y_poor.values, {**XGB_P, "random_state": sd})
     ss.append(m.predict_proba(Xte)[:, 1]); trees.append(int(m.best_iteration + 1))
-    P.log(f"seed{sd}: 나무 {trees[-1]} · PR-AUC {average_precision_score(te.y_poor, ss[-1]):.4f}")
+    P.log(f"seed{sd}: trees {trees[-1]} · PR-AUC {average_precision_score(te.y_poor, ss[-1]):.4f}")
 te["p_poor"] = np.mean(ss, axis=0)
 
 sc = pd.read_pickle(os.path.join(OUT, "test_scored.pkl"))[["key", "score", "DECK_AREA", "HIGHWAY_SYSTEM_104"]]
@@ -43,29 +43,29 @@ p = t.p_poor.values
 rng = np.random.default_rng(0)
 info = {"n": n, "poor": int(y.sum()), "base_rate": float(y.mean()), "trees": trees,
         "PR_AUC": float(average_precision_score(y, p)), "ROC_AUC": float(roc_auc_score(y, p)),
-        "PR_AUC_하락모델점수": float(average_precision_score(y, t.score.fillna(0))),
+        "PR_AUC_drop_model_score": float(average_precision_score(y, t.score.fillna(0))),
         "n_low5": int((t.low == 5).sum()), "poor_from_low5": int(y[t.low.values == 5].sum()),
         "poor_area_total": float((y * area).sum()), "poor_area_nhs": float((y * area * nhs).sum()),
         "score_missing": float(t.score.isna().mean())}
 
 orders = {
-    "불량 진입 모델": p,
-    "하락 모델": t.score.fillna(0).values,
-    "등급 낮은 순": -t.low.values,
-    "오래된 순": t.AGE.fillna(-1).values,
-    "바닥판 면적 큰 순": area,
-    "불량 진입 모델 x 면적": p * area,
+    "poor-entry model": p,
+    "drop model": t.score.fillna(0).values,
+    "lower rating first": -t.low.values,
+    "oldest first": t.AGE.fillna(-1).values,
+    "largest deck area first": area,
+    "poor-entry model x area": p * area,
 }
-ks = {"1%": int(n * .01), "2%": int(n * .02), "5%": int(n * .05), "10%": int(n * .10), "등급5 전체": int((t.low == 5).sum())}
+ks = {"1%": int(n * .01), "2%": int(n * .02), "5%": int(n * .05), "10%": int(n * .10), "rating5 all": int((t.low == 5).sum())}
 tot = {"poor": y.sum(), "area": (y * area).sum(), "nhs_area": (y * area * nhs).sum()}
 rows, cum_model = [], None
-for name, s in list(orders.items()) + [("무작위", None)]:
+for name, s in list(orders.items()) + [("random", None)]:
     reps = 20 if (s is None or pd.Series(s).nunique() < n / 10) else 1
     acc = {kn: {m: [] for m in tot} for kn in ks}; need = {kn: [] for kn in ks}
     for _ in range(reps):
         o = rng.permutation(n) if s is None else np.lexsort((rng.random(n), -s))
         cy = np.cumsum(y[o])
-        if name == "불량 진입 모델":
+        if name == "poor-entry model":
             cum_model = cy
         for kn, k in ks.items():
             top = o[:k]
@@ -73,20 +73,20 @@ for name, s in list(orders.items()) + [("무작위", None)]:
             acc[kn]["nhs_area"].append((y * area * nhs)[top].sum())
             j = np.searchsorted(cy, cum_model[k - 1]); need[kn].append(j + 1 if j < n else np.nan)
     for kn, k in ks.items():
-        r = {"순서": name, "예산": kn, "k": k}
+        r = {"order": name, "budget": kn, "k": k}
         for m in tot:
-            v = float(np.mean(acc[kn][m])); r[f"{m}_잡음"] = v; r[f"{m}_비율"] = v / float(tot[m])
-        r["정밀도"] = r["poor_잡음"] / k
-        r["같은_건수에_필요한_점검수"] = float(np.nanmean(need[kn]))
+            v = float(np.mean(acc[kn][m])); r[f"{m}_caught"] = v; r[f"{m}_share"] = v / float(tot[m])
+        r["precision"] = r["poor_caught"] / k
+        r["same_count_needed_inspections"] = float(np.nanmean(need[kn]))
         rows.append(r)
 res = pd.DataFrame(rows)
 res.to_csv(os.path.join(OUT, "poor_capture_by_order.csv"), index=False, encoding="utf-8-sig")
 
 # Within rating 5 only? (conventional practice inspects all rating-5 bridges → can the model order them within that group?)
 m5 = t.low.values == 5
-info["등급5_안_PR_AUC"] = float(average_precision_score(y[m5], p[m5])); info["등급5_안_기저율"] = float(y[m5].mean())
+info["rating5_within_PR_AUC"] = float(average_precision_score(y[m5], p[m5])); info["rating5_within_base_rate"] = float(y[m5].mean())
 o5 = np.argsort(-p[m5]); c5 = np.cumsum(y[m5][o5]) / y[m5].sum()
-info["등급5_안_상위비율별_재현율"] = {f"{int(q*100)}%": float(c5[int(m5.sum() * q) - 1]) for q in (.05, .10, .20, .30, .50)}
+info["rating5_within_by_top_share_recall"] = {f"{int(q*100)}%": float(c5[int(m5.sum() * q) - 1]) for q in (.05, .10, .20, .30, .50)}
 
 dc = []
 for thr in [0.005, 0.01, 0.02, 0.03, 0.05, 0.10, 0.20]:
@@ -94,8 +94,8 @@ for thr in [0.005, 0.01, 0.02, 0.03, 0.05, 0.10, 0.20]:
     nb_m = (y[act].sum() - w * (1 - y[act]).sum()) / n
     nb_all = (y.sum() - w * (n - y.sum())) / n
     a5 = m5; nb_5 = (y[a5].sum() - w * (1 - y[a5]).sum()) / n
-    dc.append({"임계확률": thr, "비용비(놓침/헛조치)": (1 - thr) / thr, "조치_교량수": int(act.sum()), "잡은_불량진입": int(y[act].sum()),
-               "정밀도": float(y[act].mean()) if act.any() else np.nan, "순편익_모델": nb_m, "순편익_전부": nb_all, "순편익_등급5전부": nb_5})
+    dc.append({"threshold_prob": thr, "cost_ratio(miss/false_action)": (1 - thr) / thr, "act_n_bridges": int(act.sum()), "caught_poor_entry": int(y[act].sum()),
+               "precision": float(y[act].mean()) if act.any() else np.nan, "net_benefit_model": nb_m, "net_benefit_all": nb_all, "net_benefit_rating5all": nb_5})
 pd.DataFrame(dc).to_csv(os.path.join(OUT, "poor_decision_curve.csv"), index=False, encoding="utf-8-sig")
 json.dump(info, open(os.path.join(OUT, "poor_info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)

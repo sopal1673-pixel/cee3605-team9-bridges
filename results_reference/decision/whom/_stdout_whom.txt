@@ -1,22 +1,22 @@
-20:49:14 읽은 연도 [2019, 2020, 2021, 2022, 2023, 2024, 2025]
-20:49:28 2021 y k12: k 38,331 · 모델 10346 · 규칙C 9152.6 · 모델만 4391 · 규칙만 3197.2 · 둘다 5955
-20:49:29 2021 y k5: k 15,773 · 모델 5568 · 규칙C 4479.7 · 모델만 3101 · 규칙만 2012.4 · 둘다 2467
-20:49:37 2021 y_cross k12: k 38,331 · 모델 6223 · 규칙C 5128.5 · 모델만 2811 · 규칙만 1716.5 · 둘다 3412
-20:49:38 2021 y_cross k5: k 15,773 · 모델 3174 · 규칙C 2462.2 · 모델만 2122 · 규칙만 1410.0 · 둘다 1052
-20:49:54 2022 y k12: k 25,346 · 모델 7731 · 규칙C 6599.5 · 모델만 3199 · 규칙만 2067.5 · 둘다 4532
-20:49:55 2022 y k5: k 15,552 · 모델 5607 · 규칙C 4467.1 · 모델만 2806 · 규칙만 1666.2 · 둘다 2801
-20:50:04 2022 y_cross k12: k 25,346 · 모델 4609 · 규칙C 3558.7 · 모델만 2552 · 규칙만 1501.6 · 둘다 2057
-20:50:05 2022 y_cross k5: k 15,552 · 모델 3168 · 규칙C 2278.4 · 모델만 2164 · 규칙만 1274.6 · 둘다 1004
-20:50:21 2023 y k12: k 25,484 · 모델 7205 · 규칙C 6207.5 · 모델만 2894 · 규칙만 1896.7 · 둘다 4311
-20:50:22 2023 y k5: k 15,617 · 모델 5267 · 규칙C 4188.5 · 모델만 2596 · 규칙만 1517.3 · 둘다 2671
-20:50:30 2023 y_cross k12: k 25,484 · 모델 4309 · 규칙C 3453.6 · 모델만 2389 · 규칙만 1533.6 · 둘다 1920
-20:50:31 2023 y_cross k5: k 15,617 · 모델 2904 · 규칙C 2282.0 · 모델만 1915 · 규칙만 1292.9 · 둘다 989
-20:50:49 2024 y k12: k 26,362 · 모델 7710 · 규칙C 6451.2 · 모델만 3186 · 규칙만 1927.1 · 둘다 4524
-20:50:51 2024 y k5: k 15,650 · 모델 5305 · 규칙C 4272.3 · 모델만 2580 · 규칙만 1547.1 · 둘다 2725
-20:51:01 2024 y_cross k12: k 26,362 · 모델 5220 · 규칙C 4308.9 · 모델만 2699 · 규칙만 1787.5 · 둘다 2521
-20:51:03 2024 y_cross k5: k 15,650 · 모델 3470 · 규칙C 2794.9 · 모델만 2155 · 규칙만 1479.9 · 둘다 1315
+20:49:14 years read [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+20:49:28 2021 y k12: k 38,331 · model 10346 · ruleC 9152.6 · model_only 4391 · rule_only 3197.2 · both 5955
+20:49:29 2021 y k5: k 15,773 · model 5568 · ruleC 4479.7 · model_only 3101 · rule_only 2012.4 · both 2467
+20:49:37 2021 y_cross k12: k 38,331 · model 6223 · ruleC 5128.5 · model_only 2811 · rule_only 1716.5 · both 3412
+20:49:38 2021 y_cross k5: k 15,773 · model 3174 · ruleC 2462.2 · model_only 2122 · rule_only 1410.0 · both 1052
+20:49:54 2022 y k12: k 25,346 · model 7731 · ruleC 6599.5 · model_only 3199 · rule_only 2067.5 · both 4532
+20:49:55 2022 y k5: k 15,552 · model 5607 · ruleC 4467.1 · model_only 2806 · rule_only 1666.2 · both 2801
+20:50:04 2022 y_cross k12: k 25,346 · model 4609 · ruleC 3558.7 · model_only 2552 · rule_only 1501.6 · both 2057
+20:50:05 2022 y_cross k5: k 15,552 · model 3168 · ruleC 2278.4 · model_only 2164 · rule_only 1274.6 · both 1004
+20:50:21 2023 y k12: k 25,484 · model 7205 · ruleC 6207.5 · model_only 2894 · rule_only 1896.7 · both 4311
+20:50:22 2023 y k5: k 15,617 · model 5267 · ruleC 4188.5 · model_only 2596 · rule_only 1517.3 · both 2671
+20:50:30 2023 y_cross k12: k 25,484 · model 4309 · ruleC 3453.6 · model_only 2389 · rule_only 1533.6 · both 1920
+20:50:31 2023 y_cross k5: k 15,617 · model 2904 · ruleC 2282.0 · model_only 1915 · rule_only 1292.9 · both 989
+20:50:49 2024 y k12: k 26,362 · model 7710 · ruleC 6451.2 · model_only 3186 · rule_only 1927.1 · both 4524
+20:50:51 2024 y k5: k 15,650 · model 5305 · ruleC 4272.3 · model_only 2580 · rule_only 1547.1 · both 2725
+20:51:01 2024 y_cross k12: k 26,362 · model 5220 · ruleC 4308.9 · model_only 2699 · rule_only 1787.5 · both 2521
+20:51:03 2024 y_cross k5: k 15,650 · model 3470 · ruleC 2794.9 · model_only 2155 · rule_only 1479.9 · both 1315
 20:51:04 
- 시험쌍      표적  예산      n    발생     k   모델_잡음   규칙C_잡음       둘다      모델만      규칙만      둘다놓침     선택_겹침    모델만_선택    규칙만_선택  모델만_선택_적중률  규칙만_선택_적중률  겹침_적중률      순이득  모델/규칙C
+ test_pair      target  budget      n    events     k   model_caught   ruleC_caught       both      model_only      rule_only      both_missed     selected_overlap    model_only_selected    rule_only_selected  model_only_selected_hit_rate  rule_only_selected_hit_rate  overlap_hit_rate      net_gain  model/ruleC
 2021       y k12 315469 29217 38331 10346.0 9152.611 5955.382 4390.618 3197.230 15673.770 16576.178 21754.822 21754.822       0.202       0.147   0.359 1193.389   1.130
 2021       y  k5 315469 29217 15773  5568.0 4479.654 2467.229 3100.771 2012.426 21636.574  5018.667 10754.333 10754.333       0.288       0.187   0.492 1088.346   1.243
 2021 y_cross k12 315469 15405 38331  6223.0 5128.535 3412.076 2810.924 1716.460  7465.540 19047.935 19283.065 19283.065       0.146       0.089   0.179 1094.465   1.213
@@ -34,33 +34,33 @@
 2024 y_cross k12 313001 16864 26362  5220.0 4308.912 2521.403 2698.597 1787.509  9856.491 10972.635 15389.365 15389.365       0.175       0.116   0.230  911.088   1.211
 2024 y_cross  k5 313001 16864 15650  3470.0 2794.926 1315.050 2154.950 1479.876 11914.124  4858.986 10791.014 10791.014       0.200       0.137   0.271  675.074   1.242
 20:51:04 {
- "2021_rule3_y_cross_최대차": 0.0,
- "2022_rule3_y_cross_최대차": 0.0,
- "2023_rule3_y_cross_최대차": 0.0,
- "2024_rule3_y_cross_최대차": 0.0,
- "2021_y_k같음": true,
- "2021_y_모델잡음_차": 0.0,
- "2021_y_규칙C잡음_차(rolling은 무작위 10회 평균)": 7.011490498813146,
- "2021_y_cross_k같음": true,
- "2021_y_cross_모델잡음_차": 0.0,
- "2021_y_cross_규칙C잡음_차(rolling은 무작위 10회 평균)": 1.0354037267088643,
- "2022_y_k같음": true,
- "2022_y_모델잡음_차": 0.0,
- "2022_y_규칙C잡음_차(rolling은 무작위 10회 평균)": 1.3462184873933438,
- "2022_y_cross_k같음": true,
- "2022_y_cross_모델잡음_차": 0.0,
- "2022_y_cross_규칙C잡음_차(rolling은 무작위 10회 평균)": -1.9160173160171325,
- "2023_y_k같음": true,
- "2023_y_모델잡음_차": 0.0,
- "2023_y_규칙C잡음_차(rolling은 무작위 10회 평균)": 1.8106879129418303,
- "2023_y_cross_k같음": true,
- "2023_y_cross_모델잡음_차": 0.0,
- "2023_y_cross_규칙C잡음_차(rolling은 무작위 10회 평균)": -0.5372453673285236,
- "2024_y_k같음": true,
- "2024_y_모델잡음_차": 0.0,
- "2024_y_규칙C잡음_차(rolling은 무작위 10회 평균)": 1.343482538122771,
- "2024_y_cross_k같음": true,
- "2024_y_cross_모델잡음_차": 0.0,
- "2024_y_cross_규칙C잡음_차(rolling은 무작위 10회 평균)": 3.5120685311158013
+ "2021_rule3_y_cross_max_diff": 0.0,
+ "2022_rule3_y_cross_max_diff": 0.0,
+ "2023_rule3_y_cross_max_diff": 0.0,
+ "2024_rule3_y_cross_max_diff": 0.0,
+ "2021_y_k_equal": true,
+ "2021_y_model_caught_diff": 0.0,
+ "2021_y_ruleCcaught_diff(rolling: random 10-draw mean)": 7.011490498813146,
+ "2021_y_cross_k_equal": true,
+ "2021_y_cross_model_caught_diff": 0.0,
+ "2021_y_cross_ruleCcaught_diff(rolling: random 10-draw mean)": 1.0354037267088643,
+ "2022_y_k_equal": true,
+ "2022_y_model_caught_diff": 0.0,
+ "2022_y_ruleCcaught_diff(rolling: random 10-draw mean)": 1.3462184873933438,
+ "2022_y_cross_k_equal": true,
+ "2022_y_cross_model_caught_diff": 0.0,
+ "2022_y_cross_ruleCcaught_diff(rolling: random 10-draw mean)": -1.9160173160171325,
+ "2023_y_k_equal": true,
+ "2023_y_model_caught_diff": 0.0,
+ "2023_y_ruleCcaught_diff(rolling: random 10-draw mean)": 1.8106879129418303,
+ "2023_y_cross_k_equal": true,
+ "2023_y_cross_model_caught_diff": 0.0,
+ "2023_y_cross_ruleCcaught_diff(rolling: random 10-draw mean)": -0.5372453673285236,
+ "2024_y_k_equal": true,
+ "2024_y_model_caught_diff": 0.0,
+ "2024_y_ruleCcaught_diff(rolling: random 10-draw mean)": 1.343482538122771,
+ "2024_y_cross_k_equal": true,
+ "2024_y_cross_model_caught_diff": 0.0,
+ "2024_y_cross_ruleCcaught_diff(rolling: random 10-draw mean)": 3.5120685311158013
 }
-20:51:04 끝
+20:51:04 done

@@ -14,9 +14,9 @@ from climate_exp import build, XGB_P, OUT, BASE_NUMF
 from sklearn.metrics import average_precision_score
 
 AV = ["FT", "FRZ", "SNOW", "PRCP", "HEAVY", "HOT"]
-VARIANTS = {"M0 기존": [], "X1 M0+E_MONTHS": ["E_MONTHS"],
-            "X2 평년+편차(E_MONTHS 뺌)": N_F + [f"PA_{v}" for v in AV] + [f"EA_{v}" for v in AV],
-            "X3 M3에서 E_MONTHS 뺌": N_F + P_F + E_F}
+VARIANTS = {"M0 baseline": [], "X1 M0+E_MONTHS": ["E_MONTHS"],
+            "X2 normals+anomalies(E_MONTHS removed)": N_F + [f"PA_{v}" for v in AV] + [f"EA_{v}" for v in AV],
+            "X3 M3 with E_MONTHS removed": N_F + P_F + E_F}
 
 
 def main():
@@ -39,7 +39,7 @@ def main():
             r = P.metrics(te.y.values, s, k_te)
             rows.append({"variant": name, "seed": sd, "test_PR_AUC": r["PR_AUC"], "test_ROC_AUC": r["ROC_AUC"],
                          "test_recall@k": r["recall@k"]})
-            P.log(f"{name} seed{sd}: 시험 PR-AUC {r['PR_AUC']:.4f}")
+            P.log(f"{name} seed{sd}: test PR-AUC {r['PR_AUC']:.4f}")
         scores[name] = np.mean(ss, axis=0)
     pd.DataFrame(rows).to_csv(os.path.join(OUT, "xgb_emonths_runs.csv"), index=False, encoding="utf-8-sig")
     y = te.y.values; rng = np.random.default_rng(0); n = len(te); names = list(VARIANTS)
@@ -49,7 +49,7 @@ def main():
         for nm in names[1:]:
             boot[nm].append(average_precision_score(y[i], scores[nm][i]) - b0)
     bt = pd.DataFrame([{"vs M0": nm,
-                        "PR_AUC 차이(점추정)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
+                        "PR_AUC diff(point estimate)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
                         "2.5%": np.percentile(v, 2.5), "97.5%": np.percentile(v, 97.5)} for nm, v in boot.items()])
     bt.to_csv(os.path.join(OUT, "xgb_emonths_bootstrap.csv"), index=False, encoding="utf-8-sig")
     P.log("\n" + pd.DataFrame(rows).groupby("variant", sort=False)[["test_PR_AUC", "test_ROC_AUC"]].mean().round(4).to_string())

@@ -22,9 +22,9 @@ OUT = os.path.join(P.RESULTS, "climate"); os.makedirs(OUT, exist_ok=True)
 BASE_NUMF = list(P.NUMF)
 L = 5
 STEP_BASE = ["low", "DECK_COND_058", "SUPERSTRUCTURE_COND_059", "SUBSTRUCTURE_COND_060", "CULVERT_COND_062"]
-VARIANTS = {"G0 기후 없음": dict(seq_clim=False, extra=[]),
-            "G2 기후(예측 가능)": dict(seq_clim=True, extra=N_F + P_F),
-            "G3 +점검사이 노출": dict(seq_clim=True, extra=N_F + P_F + E_F + ["E_MONTHS"])}
+VARIANTS = {"G0 no climate": dict(seq_clim=False, extra=[]),
+            "G2 climate(known in advance)": dict(seq_clim=True, extra=N_F + P_F),
+            "G3 +between-inspection exposure": dict(seq_clim=True, extra=N_F + P_F + E_F + ["E_MONTHS"])}
 
 
 def year_steps():
@@ -46,7 +46,7 @@ def year_steps():
             (prev_date.reindex(d.index) != d.DATE_OF_INSPECT_090).astype("float32")
         prev_date = d.DATE_OF_INSPECT_090
         out[y] = d.drop(columns="DATE_OF_INSPECT_090")
-        P.log(f"  시퀀스 칸 {y}: {len(d):,}")
+        P.log(f"  sequence cells {y}: {len(d):,}")
     pd.to_pickle(out, cp)
     return out
 
@@ -103,7 +103,7 @@ def fit(seq_tr, st_tr, ytr, seq_va, st_va, yva, seed, max_epochs=25, patience=4,
             b = perm[i:i + batch]
             opt.zero_grad(); loss = lossf(net(Q[b], X[b]), Y[b]); loss.backward(); opt.step()
         sv = predict(net, seq_va, st_va); ap = average_precision_score(yva, sv); hist.append(ap)
-        P.log(f"    epoch {ep + 1}: 검증 PR-AUC {ap:.4f}")
+        P.log(f"    epoch {ep + 1}: val PR-AUC {ap:.4f}")
         if ap > best + 1e-4:
             best, bad, state = ap, 0, {k: v.clone() for k, v in net.state_dict().items()}
         else:
@@ -139,7 +139,7 @@ def main():
         Qtr, stats = make_seq(tr, steps, cfg["seq_clim"])
         Qva, _ = make_seq(va, steps, cfg["seq_clim"], stats)
         Qte, _ = make_seq(te, steps, cfg["seq_clim"], stats)
-        P.log(f"{name}: 시퀀스 {Qtr.shape} · 정적 {Str.shape}")
+        P.log(f"{name}: sequence {Qtr.shape} · static {Str.shape}")
         ss = []
         for sd in range(nseed):
             t0 = time.time()
@@ -149,7 +149,7 @@ def main():
             rows.append({"variant": name, "seed": sd, "epochs": len(hist), "val_PR_AUC": max(hist),
                          "test_PR_AUC": r["PR_AUC"], "test_ROC_AUC": r["ROC_AUC"],
                          "test_recall@k": r["recall@k"], "sec": round(time.time() - t0)})
-            P.log(f"{name} seed{sd}: 시험 PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f} · recall@k {r['recall@k']:.4f}")
+            P.log(f"{name} seed{sd}: test PR-AUC {r['PR_AUC']:.4f} · ROC {r['ROC_AUC']:.4f} · recall@k {r['recall@k']:.4f}")
             pd.DataFrame(rows).to_csv(os.path.join(OUT, "gru_runs.csv"), index=False, encoding="utf-8-sig")
         scores[name] = np.mean(ss, axis=0)
         del Str, Sva, Ste, Qtr, Qva, Qte
@@ -165,13 +165,13 @@ def main():
         for nm in names[1:]:
             boot[nm].append(average_precision_score(y[i], scores[nm][i]) - b0)
     bt = pd.DataFrame([{"vs G0": nm,
-                        "PR_AUC 차이(점추정)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
+                        "PR_AUC diff(point estimate)": average_precision_score(y, scores[nm]) - average_precision_score(y, scores[names[0]]),
                         "2.5%": np.percentile(v, 2.5), "97.5%": np.percentile(v, 97.5),
-                        "차이>0 비율": float(np.mean(np.array(v) > 0))} for nm, v in boot.items()])
+                        "diff>0 share": float(np.mean(np.array(v) > 0))} for nm, v in boot.items()])
     bt.to_csv(os.path.join(OUT, "gru_bootstrap_vs_G0.csv"), index=False, encoding="utf-8-sig")
     P.log("\n" + bt.round(4).to_string(index=False))
     np.save(os.path.join(OUT, "gru_test_scores.npy"), np.vstack([scores[nm] for nm in names]))
-    P.log("끝")
+    P.log("done")
 
 
 if __name__ == "__main__":

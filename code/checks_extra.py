@@ -1,11 +1,11 @@
 """Extra checks added after review (2026-12-12) -> results/checks/
    python checks_extra.py   (about 15 min; needs the NBI files)
-1) 시험 지표 95% 구간: 주(州) 단위 클러스터 부트스트랩, 모델 간 차이는 같은 재표본으로 짝지어 계산
-2) 격자 끝값 넓히기: depth 10 · min_child_weight 50 (검증 쌍만 사용)
-3) 등급별 하락률(모든 연도 쌍) — 데이터 그림용
-4) 하위집단 잔차(관측 하락률 − 평균 예측확률): 연령대 · 재료 · 관리주체 · 교통량 · 주
-5) 데모 표: 한 주의 상위·하위 교량
-pipeline.py의 함수·설정을 그대로 가져다 쓰고, 학습 창·하이퍼파라미터는 run_info.json의 값으로 고정한다.
+1) 95% intervals for the test metrics: state-level cluster bootstrap; model differences are paired on the same resamples
+2) Grid edge extension: depth 10 · min_child_weight 50 (validation pair only)
+3) Drop rate by rating (all year pairs), for the data figure
+4) Subgroup residuals (observed drop rate − mean predicted probability): age band · material · owner · traffic · state
+5) Demo table: top and bottom bridges of one state
+Uses the functions and settings of pipeline.py unchanged; the training window and hyperparameters are fixed to the values in run_info.json.
 """
 import os, sys, json, time
 import numpy as np, pandas as pd
@@ -19,10 +19,10 @@ log = P.log
 
 
 def ap_weighted(y, s_order_desc, s_sorted, w):
-    """sklearn average_precision_score와 같은 정의(동점은 한 임계값으로 묶음), 표본 가중치 w."""
+    """Same definition as sklearn average_precision_score (ties grouped at one threshold), with sample weights w."""
     yw = (y * w)[s_order_desc]; nw = ((1 - y) * w)[s_order_desc]
     tp = np.cumsum(yw); fp = np.cumsum(nw)
-    last = np.r_[np.nonzero(np.diff(s_sorted))[0], len(s_sorted) - 1]   # 같은 점수 묶음의 끝
+    last = np.r_[np.nonzero(np.diff(s_sorted))[0], len(s_sorted) - 1]   # end of a block of tied scores
     tp, fp = tp[last], fp[last]
     P_ = tp / np.maximum(tp + fp, 1e-12); R = tp / max(tp[-1], 1e-12)
     return float(np.sum(np.diff(np.r_[0, R]) * P_))
@@ -40,14 +40,14 @@ def main():
     years = {y: P.load_year(y) for y in yrs}
     pairs = {y: P.make_pair(y, years) for y in yrs if (y + 1) in years}
 
-    # 3) 등급별 하락률
+    # 3) drop rate by rating
     rows = []
     for y, p in pairs.items():
         g = p.groupby("low").y.agg(["size", "mean"])
         for r, v in g.iterrows():
             rows.append({"pair": y, "rating": int(r), "n": int(v["size"]), "drop_rate": float(v["mean"])})
     pd.DataFrame(rows).to_csv(os.path.join(OUT, "drop_rate_by_rating.csv"), index=False, encoding="utf-8-sig")
-    log("등급별 하락률 저장")
+    log("saved drop rate by rating")
 
     va, te = pairs[P.VAL_PAIR], pairs[P.TEST_PAIR]
     k_va = int((va.INSPECT_FREQ_MONTHS_091 <= 12).sum()); k_te = int((te.INSPECT_FREQ_MONTHS_091 <= 12).sum())
@@ -57,7 +57,7 @@ def main():
     Xtr, Xva, Xte = enc.xgb(tr), enc.xgb(va), enc.xgb(te)
     ytr, yva, yte = tr.y.values, va.y.values, te.y.values
 
-    # 2) 격자 끝값 넓히기 (학습률 0.1, 검증만)
+    # 2) extend the grid edge (learning rate 0.1, validation only)
     grid_rows = []
     for d, c in [(8, 20), (10, 20), (8, 50), (10, 50), (12, 50)]:
         gp = dict(max_depth=d, learning_rate=0.1, min_child_weight=c, scale_pos_weight=1)
@@ -65,10 +65,10 @@ def main():
         r = P.metrics(yva, m.predict_proba(Xva)[:, 1], k_va)
         grid_rows.append({**gp, "trees": m.best_iteration + 1, "val_PR_AUC": r["PR_AUC"],
                           "val_recall@k": r["recall@k"], "sec": round(time.time() - t0)})
-        log(f"격자 확장 depth {d} mcw {c} → 검증 PR-AUC {r['PR_AUC']:.4f}")
+        log(f"grid extension depth {d} mcw {c} → val PR-AUC {r['PR_AUC']:.4f}")
         pd.DataFrame(grid_rows).to_csv(os.path.join(OUT, "grid_edge_check.csv"), index=False, encoding="utf-8-sig")
 
-    # 최종 모델 재학습(같은 설정) → 시험 점수
+    # retrain the final model (same settings) -> test scores
     xb = {k: v for k, v in info["xgb_best"].items() if k != "trees"}
     xgbm = P.fit_xgb(Xtr, ytr, Xva, yva, xb)
     Dtr, Dva, Dte = enc.dense(tr), enc.dense(va), enc.dense(te)
@@ -85,9 +85,9 @@ def main():
     from sklearn.metrics import average_precision_score
     point = {k: {"PR_AUC": float(average_precision_score(yte, v)),
                  "recall@k": P.recall_at_k(yte, v, k_te, reps=20 if k.startswith("B2") else 1)} for k, v in S.items()}
-    log("재학습 시험 점수", json.dumps(point, ensure_ascii=False))
+    log("retrained test scores", json.dumps(point, ensure_ascii=False))
 
-    # 1) 주 단위 클러스터 부트스트랩
+    # 1) state-level cluster bootstrap
     st = te.STATE_CODE_001.values; ust, sidx = np.unique(st, return_inverse=True)
     rng = np.random.default_rng(0); tie = rng.random(len(yte))
     frac = k_te / len(yte)
@@ -104,7 +104,7 @@ def main():
             row[k + "|recall@k"] = recall_k_weighted(yte, o, w, frac)
         boot.append(row)
         if (b + 1) % 200 == 0:
-            log(f"부트스트랩 {b + 1}/{B}")
+            log(f"bootstrap {b + 1}/{B}")
     bt = pd.DataFrame(boot); bt.to_csv(os.path.join(OUT, "test_bootstrap_draws.csv"), index=False)
     out = []
     for k in S:
@@ -121,7 +121,7 @@ def main():
     pd.DataFrame(out).to_csv(os.path.join(OUT, "test_metrics_ci.csv"), index=False, encoding="utf-8-sig")
     log("\n" + pd.DataFrame(out).round(4).to_string(index=False))
 
-    # 4) 하위집단 잔차 (XGBoost)
+    # 4) subgroup residuals (XGBoost)
     p = S["XGBoost"]
     d = te.assign(p=p, top=pd.Series(p).rank(ascending=False, method="first").values <= k_te)
     age = pd.cut(d.AGE, [-1, 10, 25, 50, 75, 300], labels=["0-10", "11-25", "26-50", "51-75", "76+"])
@@ -141,7 +141,7 @@ def main():
                          "residual": float(sub.y.mean() - sub.p.mean()),
                          "recall_in_top_k": float(sub.top[sub.y == 1].mean()) if sub.y.sum() else np.nan})
     pd.DataFrame(rows).to_csv(os.path.join(OUT, "subgroup_residuals.csv"), index=False, encoding="utf-8-sig")
-    log("하위집단 잔차 저장")
+    log("saved subgroup residuals")
 
     # 5) demo file for demo.py — Iowa (state code 19), every re-inspected bridge of the test pair.
     #    p_action / rule_c = threshold-crossing model and rule C from decision_rolling.py (results/decision/scores_2024.pkl)
@@ -157,7 +157,7 @@ def main():
     json.dump({"run": time.strftime("%Y-%m-%d %H:%M:%S"), "B": B, "k_test": k_te, "n_test": len(te),
                "states": int(len(ust)), "train_pairs": train_pairs, "xgb": xb, "mlp": mb, "logistic_C": 0.01},
               open(os.path.join(OUT, "run_info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    log("끝", OUT)
+    log("done", OUT)
 
 
 if __name__ == "__main__":
